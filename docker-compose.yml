@@ -1,0 +1,35 @@
+# Podmetrix — one container, your own model endpoint.
+#
+#   OPENAI_BASE_URL=http://host.docker.internal:8000/v1 docker compose up
+#
+# Podmetrix ships no weights. Run a vision model yourself (vLLM, llama.cpp,
+# Ollama) and point OPENAI_BASE_URL at it. See docs/backend-setup.md.
+
+services:
+  app:
+    build: .
+    image: podmetrix:local
+    container_name: podmetrix
+    ports:
+      - "8765:8765"
+    environment:
+      # Your OpenAI-compatible vision endpoint. From inside a container,
+      # a model served on the host is host.docker.internal, not localhost.
+      OPENAI_BASE_URL: "${OPENAI_BASE_URL:-http://host.docker.internal:8000/v1}"
+      OPENAI_API_KEY: "${OPENAI_API_KEY:-}"
+      PODMETRIX_MODEL: "${PODMETRIX_MODEL:-Qwen/Qwen2.5-VL-7B-Instruct-AWQ}"
+      # Cloud-backend key, read from the environment because a container has
+      # no OS keychain (see podmetrix/config.py).
+      PODMETRIX_CLOUD_API_KEY: "${PODMETRIX_CLOUD_API_KEY:-}"
+    volumes:
+      # Your footage. Read-only: Podmetrix never writes to your media.
+      - "${PODMETRIX_MEDIA_DIR:-./media}:/media:ro"
+      # Whisper weights land here — without this the model re-downloads on
+      # every container recreate.
+      - podmetrix-cache:/cache/huggingface
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+volumes:
+  podmetrix-cache:

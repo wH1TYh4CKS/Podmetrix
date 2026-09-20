@@ -1,0 +1,5 @@
+# Desktop-only extras: the native window and the OS keychain.
+# Needs a display (GTK/Qt) and libsecret/D-Bus on Linux.
+-r requirements.txt
+pywebview==5.4
+keyring==25.6.0

@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Podmetrix</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div id="topbar">
+  <div class="brand">
+    <svg class="logo" width="20" height="20" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M3 18V6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      <path d="M8 18V4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      <path d="M13 18V7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      <path d="M18 18V5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      <path d="M22 18V8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    <div class="wl">
+      <div class="wordmark"><span>Pod</span><span>metrix</span></div>
+      <div class="tagline">More insights. Better content.</div>
+    </div>
+  </div>
+  <div class="spacer"></div>
+  <button id="settings-open" class="icon-btn" aria-label="Settings">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/>
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+    </svg>
+  </button>
+</div>
+
+<div id="flow-strip">
+  <div class="flow-seg" data-flow="load">
+    <div class="flow-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+    <div class="flow-lbl">Load</div>
+  </div>
+  <div class="flow-seg" data-flow="profile">
+    <div class="flow-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+    <div class="flow-lbl">Profile</div>
+  </div>
+  <div class="flow-seg" data-flow="analyze">
+    <div class="flow-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
+    <div class="flow-lbl">Analyze</div>
+    <div class="flow-pct" id="flow-pct" hidden>0%</div>
+  </div>
+  <div class="flow-seg" data-flow="export">
+    <div class="flow-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></div>
+    <div class="flow-lbl">Export</div>
+    <svg class="flow-lock" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+  </div>
+</div>
+
+<div id="app-body">
+<div id="left">
+  <div class="rail-section">
+    <div id="coach" hidden>
+      <p><b>1</b> Point at a video file · <b>2</b> Pick what to hunt for · <b>3</b> Analyze — start with Transcript, it's minutes not hours.</p>
+      <button id="coach-ok" class="link-btn">Got it</button>
+    </div>
+    <label class="rail-label">Load</label>
+    <div id="dropzone" role="button" tabindex="0" style="margin-top:8px;">
+      <svg class="glyph" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.2"/>
+        <path d="M12 12v9"/><path d="m8 17 4-4 4 4"/>
+      </svg>
+      <div class="dz-title">Drop video here</div>
+      <div class="dz-or">or</div>
+      <button id="browse" class="btn solid">Browse Files</button>
+      <div class="dz-hint">MP4, MOV, AVI, MKV · Max 4GB</div>
+    </div>
+    <input type="text" id="video" placeholder="/path/to/video.mp4" spellcheck="false">
+    <div id="filecard"><div id="file-name">video.mp4</div><div id="file-meta">—</div></div>
+  </div>
+
+  <div class="rail-section" style="flex:1;">
+    <label class="rail-label">Profiles</label>
+    <div id="content-type" class="profile-list" style="margin-top:8px;"></div>
+  </div>
+
+  <div class="rail-run">
+    <button id="run" class="btn solid block">Analyze</button>
+    <button id="cancel-run" class="btn danger block" hidden>Cancel</button>
+  </div>
+
+  <div class="rail-foot">
+    <button id="help" class="link-btn">Help</button>
+    <button id="settings-open2" class="link-btn">Settings</button>
+  </div>
+</div>
+
+<div id="main">
+  <div id="center-head">
+    <div class="ch-left">
+      <div id="analysis-status" hidden><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><span>Analysis Complete</span></div>
+      <h1 id="video-title">No video loaded</h1>
+      <div id="meta-counts" hidden><span><b id="kmc">0</b> Key Moments</span><span class="dot-sep">·</span><span><b id="chc">0</b> Chapters</span></div>
+    </div>
+  </div>
+  <div id="viewer">
+    <video id="player" controls hidden></video>
+    <div id="viewer-hero">
+      <svg class="glyph" viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      <div class="hero-title">Drop a video to begin analysis</div>
+      <button id="hero-select" class="btn solid">Select File</button>
+    </div>
+    <div id="viewer-proc" hidden>
+      <div class="proc-title">Analyzing…</div>
+      <div class="proc-pct"><span id="proc-num">0</span>%</div>
+      <div id="proc-eta" class="proc-eta"></div>
+      <div id="proc-elapsed" class="proc-elapsed"></div>
+      <ul id="proc-steps">
+        <li data-step="scene" data-status="pending"><div class="step-lbl">Scene<span class="step-pct"></span></div><div class="step-bar"><i></i></div></li>
+        <li data-step="transcribe" data-status="pending"><div class="step-lbl">Transcribe<span class="step-pct"></span></div><div class="step-bar"><i></i></div></li>
+        <li data-step="vision" data-status="pending"><div class="step-lbl">Vision<span class="step-pct"></span></div><div class="step-bar"><i></i></div></li>
+        <li data-step="score" data-status="pending"><div class="step-lbl">Score<span class="step-pct"></span></div><div class="step-bar"><i></i></div></li>
+      </ul>
+    </div>
+    <div id="player-overlay" hidden><span id="pl-time">0:00</span><div class="pl-nav"><button id="prev-hl" title="Previous">‹</button><button id="next-hl" title="Next">›</button></div></div>
+  </div>
+  <div id="timeline-wrap">
+    <div id="timeline-scroll"><div id="timeline-track"><div id="timegrid"></div><canvas id="filmstrip"></canvas><div id="timeline"><div id="timeline-empty">Run analysis to detect key moments</div></div></div></div>
+    <div class="tl-ends"><span id="tl-start">00:00</span><span id="tl-end">00:00</span></div>
+  </div>
+  <div id="error-card" class="error-card" hidden>
+    <h4>Analysis failed</h4>
+    <p id="error-msg"></p>
+    <button id="error-retry" class="btn ghost">Retry</button>
+  </div>
+  <div id="moments-row">
+    <div class="highlights-head">
+      <label class="rail-label">Highlights</label>
+      <span class="hl-count" id="kmc2">0</span>
+      <span class="hl-live" id="partial-banner" hidden>more arriving…</span>
+    </div>
+    <div id="insights-list"></div>
+    <div id="insights-empty" class="panel-empty">Run analysis to surface key moments</div>
+  </div>
+</div>
+
+<div id="right">
+  <div class="rail-block">
+    <label class="rail-label">Engine</label>
+    <div id="k-local" class="engine-opt active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v2M15 2v2M9 20v2M15 20v2M2 9h2M2 15h2M20 9h2M20 15h2"/></svg>
+      <div><div class="eo-title">Local GPU</div><div class="eo-sub" id="engine-detail">your machine</div></div>
+      <div class="eo-dot"></div>
+    </div>
+    <div id="k-cloud" class="engine-opt inactive">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19a4.5 4.5 0 0 0 0-9 6 6 0 0 0-11.4-2A5 5 0 0 0 6.5 19h11z"/></svg>
+      <div class="eo-title">Cloud key</div>
+    </div>
+  </div>
+
+  <div class="rail-block">
+    <label class="rail-label">Mode</label>
+    <div class="seg block modes" id="mode-seg">
+      <button data-mode="transcript" aria-pressed="true"><b>Transcript</b><small>~2 min</small></button>
+      <button data-mode="vision" aria-pressed="false"><b>Vision</b><small>slow</small></button>
+      <button data-mode="both" aria-pressed="false"><b>Both</b><small>both</small></button>
+    </div>
+  </div>
+
+  <div class="rail-block">
+    <label class="rail-label">Tuning</label>
+    <div class="field" style="margin-bottom:8px;">
+      <div class="field-head"><label style="text-transform:none;letter-spacing:0;font:inherit;">Sensitivity</label><span id="thval">0.50</span></div>
+      <input type="range" id="threshold" min="0" max="1" step="0.05" value="0.5">
+      <div class="range-labels"><span>Strongest</span><span>Everything</span></div>
+    </div>
+    <details id="advanced">
+      <summary>Custom criteria</summary>
+      <div class="field">
+        <textarea id="criteria" rows="4"></textarea>
+      </div>
+    </details>
+  </div>
+
+  <div class="rail-block">
+    <label class="rail-label">Export to</label>
+    <div id="export-grid" class="export-grid">
+      <button class="exp-btn" data-fmt="youtube" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m10 9 5 3-5 3z"/></svg>Chapters</button>
+      <button class="exp-btn" data-fmt="csv" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h18v18H3z"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>CSV</button>
+      <button class="exp-btn" data-fmt="edl" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M7 6v12M17 6v12"/></svg>EDL</button>
+      <button class="exp-btn" data-fmt="fcpxml" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>FCPXML</button>
+      <button class="exp-btn" data-fmt="premiere" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/></svg>Markers</button>
+      <button class="exp-btn" data-fmt="json" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3a2 2 0 0 0-2 2v3a2 2 0 0 1-2 2 2 2 0 0 1 2 2v3a2 2 0 0 0 2 2"/><path d="M16 3a2 2 0 0 1 2 2v3a2 2 0 0 0 2 2 2 2 0 0 0-2 2v3a2 2 0 0 1-2 2"/></svg>JSON</button>
+    </div>
+    <div class="lock-note" id="export-lock-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Unlocks after analysis</div>
+    <pre id="export-out" hidden></pre>
+    <button id="copy" class="btn ghost block" hidden>Copy</button>
+  </div>
+
+  <div class="rail-block">
+    <label class="rail-label">Summary</label>
+    <div class="summary-grid"><div class="stat"><div class="stat-n" id="s-moments">0</div><div class="stat-l">Key Moments</div></div><div class="stat"><div class="stat-n" id="s-manual">0</div><div class="stat-l">Manual</div></div><div class="stat"><div class="stat-n" id="s-conf">—</div><div class="stat-l">Avg Confidence</div></div><div class="stat"><div class="stat-n" id="s-dur">—</div><div class="stat-l">Duration</div></div></div>
+    <button id="view-report" class="btn ghost block" disabled>View Full Report →</button>
+  </div>
+</div>
+</div>
+
+<div id="statusbar"><span class="sb-left">All analysis, real insights.</span><span id="progress-text">Ready</span><div id="progress-card" hidden><div class="track"><div id="bar-fill"></div></div></div><span class="privacy">● Processed locally</span></div>
+
+<div id="settings-modal" hidden><div class="scrim"></div><div class="modal-card"><header><h3>Backend Settings</h3><button id="settings-close">×</button></header><div class="modal-body"><div id="local-fields"><div class="field"><label>Base URL</label><input type="text" id="base_url" value="http://localhost:11434/v1"></div><div class="field"><label>Model</label><input type="text" id="local_model" value="llama3.2-vision"></div><div class="field"><label>API Key</label><input type="password" id="local_key"></div></div><div id="cloud-fields" hidden><div class="field"><label>Provider</label><select id="provider"><option value="gemini">Google Gemini</option><option value="openai">OpenAI</option></select></div><div class="field"><label>Model</label><input type="text" id="cloud_model"></div><div class="field"><label>API Key</label><input type="password" id="cloud_key"></div></div><div class="model-actions"><button id="test" class="btn ghost">Test connection</button><span id="test-result"></span></div><button id="prof-save" class="btn solid block">Save backend</button></div></div></div>
+
+<div id="insight-card" hidden><div class="ic-head"><span id="ic-title">Highlight</span></div><div class="ic-conf">Confidence <b id="ic-conf">—</b></div><div class="ic-reason" id="ic-reason"></div></div>
+
+<div id="report-modal" hidden><div class="scrim"></div><div class="modal-card"><header><h3>Full Report</h3><button id="report-close">×</button></header><div class="modal-body" id="report-body"></div></div></div>
+
+<div id="toasts"></div>
+
+<script type="module" src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+# Runtime dependencies for the server + analysis pipeline.
+# Pinned so a container build is reproducible. The desktop window and OS
+# keychain live in requirements-desktop.txt — they are not needed headlessly.
+fastapi==0.136.1
+uvicorn==0.46.0
+scenedetect==0.7.1
+faster-whisper==1.0.3
+httpx==0.28.1
+pydantic==2.13.3
+jinja2==3.1.6

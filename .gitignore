@@ -1,0 +1,25 @@
+__pycache__/
+*.pyc
+.venv/
+build/*.bin
+dist/
+*.onefile-build/
+podmetrix.dist/
+*.log
+.agents/
+.claude/
+skills-lock.json
+
+# benchmark run artifacts
+benchmark/.cache/
+benchmark/videos/
+benchmark/result.json
+
+# generated knowledge graph
+graphify-out/
+
+# pytest
+.pytest_cache/
+
+# local media mount for docker compose
+/media/

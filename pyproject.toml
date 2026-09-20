@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "podmetrix"
+version = "0.1.0"
+description = "Local AI video bookmarker"
+requires-python = ">=3.10"
+dynamic = ["dependencies"]
+
+[project.scripts]
+podmetrix = "podmetrix.shell:main"
+podmetrix-serve = "podmetrix.serve:main"
+
+[tool.setuptools.dynamic]
+dependencies = { file = ["requirements.txt"] }
+
+[tool.setuptools.packages.find]
+include = ["podmetrix*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
