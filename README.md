@@ -56,6 +56,26 @@ than a miss — so it did not ship. A prompt-variant sweep across four videos
 prompt was not where the remaining headroom lived. Negative results are kept in the
 harness because they are the reason the design is what it is.
 
+### Reproducing the recall numbers
+
+The 41.2% and 74.6% figures come from the harness in `benchmark/`, against my 114 hand marks. The marks, the VOD and the run artifacts are not in this repo (the artifacts contain transcript excerpts from third-party videos), so to reproduce the method you supply your own video and truth file:
+
+1. Mark a truth set by hand with `benchmark/mark_app.html` + `benchmark/mark_server.py`, or bootstrap one from an edited timeline with `benchmark/derive_truth_from_edit.py`.
+2. Serve a vision model behind an OpenAI-compatible endpoint (for example `llmw use <model>`).
+3. Score one configuration:
+
+```bash
+python -m benchmark.run_benchmark \
+  --ground-truth truth.json \
+  --model <model> \
+  --base-url http://localhost:8000/v1 \
+  --output result.json
+```
+
+4. The frame-budget ablation, where the jump from 41.2% to 74.6% came from, is `python -m benchmark.frame_density frames`, then `run`, then `score`. Pass `--vod` and `--truth` for your own files.
+
+Recall depends on your truth set, so expect different absolute numbers; the claim is the direction (more frames shown per stretch, higher recall), measured on one slice.
+
 ## How it works
 
 ```
