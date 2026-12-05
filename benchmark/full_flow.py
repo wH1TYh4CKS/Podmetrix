@@ -27,10 +27,10 @@ import json
 import subprocess
 from pathlib import Path
 
-from podmetrix.analyzer.highlights import parse_highlights
-from podmetrix.analyzer.profiles import get_profile
 from benchmark.judges import LOCAL_KINDS, build_judge
 from benchmark.run_benchmark import cues_for
+from podmetrix.analyzer.highlights import parse_highlights
+from podmetrix.analyzer.profiles import get_profile
 
 TILE_SECONDS = 90.0
 FRAMES_PER_TILE = 3

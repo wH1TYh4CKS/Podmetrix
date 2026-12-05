@@ -6,6 +6,18 @@ import types
 
 import pytest
 
+from benchmark.baseline import baseline_picks_for, build_baseline_prompt
+from benchmark.metrics import (
+    apply_harness_guard,
+    f1,
+    gate_verdict,
+    pooled_precision,
+    pooled_recall,
+    precision,
+    recall,
+    relative_lift,
+    valid_picks,
+)
 from podmetrix.analyzer.highlights import (
     WINDOW_CHARS,
     _window_chunks,
@@ -19,18 +31,6 @@ from podmetrix.analyzer.highlights import (
 from podmetrix.analyzer.progress import Cancelled, Reporter
 from podmetrix.analyzer.transcript import TranscriptCue
 from podmetrix.backends.mock import MockBackend
-from benchmark.baseline import baseline_picks_for, build_baseline_prompt
-from benchmark.metrics import (
-    apply_harness_guard,
-    f1,
-    gate_verdict,
-    pooled_precision,
-    pooled_recall,
-    precision,
-    recall,
-    relative_lift,
-    valid_picks,
-)
 
 
 def _cues(texts: list[str], start: float = 0.0, step: float = 10.0) -> list[TranscriptCue]:
@@ -858,7 +858,7 @@ def test_pipeline_falls_back_when_ffprobe_is_missing(monkeypatch):
 
 
 def test_media_duration_returns_none_without_ffprobe(monkeypatch):
-    import podmetrix.analyzer.media as media
+    from podmetrix.analyzer import media
 
     def boom(*a, **kw):
         raise FileNotFoundError("ffprobe")

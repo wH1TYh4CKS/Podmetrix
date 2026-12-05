@@ -64,7 +64,7 @@ def parse_highlights(text: str) -> dict:
     Strips trailing commas and converts ``MM:SS`` timestamps to seconds before
     parsing. Raises ``ValueError`` when no JSON object is present.
     """
-    m = re.search(r"\{.*\}", text, re.S)
+    m = re.search(r"\{.*\}", text, re.DOTALL)
     if not m:
         raise ValueError(f"no JSON object in reply: {text[:120]!r}")
     raw = re.sub(r",\s*([}\]])", r"\1", m.group(0))  # trailing commas

@@ -1,5 +1,5 @@
-from podmetrix.analyzer.transcript import TranscriptCue, window_for
 from podmetrix.analyzer.segments import Segment
+from podmetrix.analyzer.transcript import TranscriptCue, window_for
 
 
 def test_window_for_joins_overlapping_cues():

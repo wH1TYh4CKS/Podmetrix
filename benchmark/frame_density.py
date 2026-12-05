@@ -37,15 +37,15 @@ from pathlib import Path
 from benchmark.cache_key import video_id
 from benchmark.full_flow import (
     TILE_SECONDS,
-    build_prompt as v1_prompt,
     tile_bounds,
     transcript_slice,
+)
+from benchmark.full_flow import (
+    build_prompt as v1_prompt,
 )
 from benchmark.harness import probe_backend, run_manifest
 from benchmark.judges import build_judge
 from benchmark.prompt_headroom import (
-    BUDGET_MIN,
-    THRESHOLD,
     arm_metrics,
     bootstrap_lift_sd,
     done_indexes,
@@ -138,7 +138,6 @@ def run_arm(count: int, backend, profile, cues, tiles, vod: Path,
 
 
 def report(truth_path: Path, out_dir: Path) -> dict:
-    from benchmark.prompt_headroom import spearman, tile_edit_seconds
 
     truth = json.loads(truth_path.read_text())
     marks, total_edit = truth["marks"], truth["total_edit_seconds"]

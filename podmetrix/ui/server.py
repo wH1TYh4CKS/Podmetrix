@@ -13,13 +13,12 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, PlainTextResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
+from podmetrix import config
 from podmetrix.analyzer.bookmarks import Bookmark
-from podmetrix.analyzer.reel import CLIP_SECONDS, ReelError, build_reel
 from podmetrix.analyzer.pipeline import analyze, analyze_transcript, run_transcription
 from podmetrix.analyzer.progress import Reporter
+from podmetrix.analyzer.reel import CLIP_SECONDS, ReelError, build_reel
 from podmetrix.backends import build_backend
-from podmetrix.backends.base import BackendError
-from podmetrix import config
 from podmetrix.export import EXPORTERS
 from podmetrix.ui.state import JOBS, Cancelled, Job, purge_stale
 

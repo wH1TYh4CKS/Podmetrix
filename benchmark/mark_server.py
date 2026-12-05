@@ -28,8 +28,8 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from benchmark.marks import MarkFormatError, load_marks, parse_timecode
 from benchmark.mark_writer import write_slice_marks
+from benchmark.marks import MarkFormatError, load_marks, parse_timecode
 from benchmark.suggestions import load_suggestions, review_report
 
 APP_HTML = Path(__file__).with_name("mark_app.html")
@@ -94,13 +94,13 @@ class MarkHandler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
     config: dict = {}
 
-    def log_message(self, fmt: str, *args) -> None:  # noqa: A003
+    def log_message(self, fmt: str, *args) -> None:
         if "/video" not in (self.path or ""):
             super().log_message(fmt, *args)
 
     # -- routing ---------------------------------------------------------
 
-    def do_GET(self) -> None:  # noqa: N802
+    def do_GET(self) -> None:
         routes = {
             "/": self._send_app,
             "/api/config": self._send_config,
@@ -112,7 +112,7 @@ class MarkHandler(BaseHTTPRequestHandler):
         else:
             self.send_error(404)
 
-    def do_POST(self) -> None:  # noqa: N802
+    def do_POST(self) -> None:
         routes = {"/api/session": self._save_session, "/api/marks": self._write_marks}
         handler = routes.get(self.path.split("?")[0])
         if not handler:

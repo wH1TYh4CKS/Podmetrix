@@ -3,8 +3,8 @@
 import csv
 import io
 import json
-from xml.sax.saxutils import escape
 from typing import TYPE_CHECKING
+from xml.sax.saxutils import escape
 
 if TYPE_CHECKING:
     from podmetrix.analyzer.bookmarks import Bookmark
@@ -32,7 +32,7 @@ def youtube_chapters(bms: list["Bookmark"], fps: int = 25) -> str:
     """YouTube chapter format — first chapter MUST be at 00:00."""
     sorted_bms = sorted(bms, key=lambda b: b.time)
     lines: list[str] = []
-    if not sorted_bms or sorted_bms[0].time > 0:
+    if not sorted_bms or _hms(sorted_bms[0].time) != "00:00":
         lines.append("00:00 Intro")
     for bm in sorted_bms:
         lines.append(f"{_hms(bm.time)} {bm.title}")

@@ -27,10 +27,10 @@ import random
 from math import comb
 from pathlib import Path
 
-from podmetrix.analyzer.audio import find_peaks
 from benchmark.metrics import overlap_seconds
 from benchmark.taste_probe import DECOY_SEED, build_decoys
 from benchmark.weighted_coverage import VOD, cached_cues
+from podmetrix.analyzer.audio import find_peaks
 
 HERE = Path(__file__).resolve().parent
 RMS_CACHE = HERE / ".cache" / "vod-a_rms_1s.json"

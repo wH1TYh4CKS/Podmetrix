@@ -27,10 +27,10 @@ import json
 import random
 from pathlib import Path
 
-from podmetrix.analyzer.highlights import parse_highlights
 from benchmark.judges import build_judge, judge_label
 from benchmark.metrics import overlap_seconds
 from benchmark.run_benchmark import cues_for
+from podmetrix.analyzer.highlights import parse_highlights
 
 HERE = Path(__file__).resolve().parent
 TRUTH = HERE / "truth-vod-a.json"

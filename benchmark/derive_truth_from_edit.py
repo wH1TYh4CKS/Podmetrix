@@ -29,13 +29,12 @@ from collections import defaultdict
 from difflib import SequenceMatcher
 from pathlib import Path
 
+from benchmark.cache_key import video_id
 from podmetrix.analyzer.transcript import (
     TRANSCRIPT_VERSION,
     TranscriptCue,
     transcribe,
 )
-
-from benchmark.cache_key import video_id
 
 # Anchoring thresholds (swept 2026-08-09, see `benchmark/anchor_sweep.py`).
 #
@@ -97,7 +96,7 @@ def anchor_edit_to_vod(edit_cues, vod_cues, index):
             if score < 0.3:
                 continue
             r = SequenceMatcher(
-                None, normalize(edit_cues[ei].text), normalize(vod_cues[vi].text)
+                None, normalize(ec.text), normalize(vod_cues[vi].text)
             ).ratio()
             if r > best_r:
                 best_r, best_vi = r, vi

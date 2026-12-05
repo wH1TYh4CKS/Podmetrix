@@ -1,14 +1,18 @@
 import time
 from pathlib import Path
 
-from podmetrix.analyzer.highlights import pick_highlights, pick_highlights_windowed, should_chunk
+from podmetrix.analyzer.bookmarks import Bookmark
+from podmetrix.analyzer.frames import sample_frames
+from podmetrix.analyzer.highlights import (
+    pick_highlights,
+    pick_highlights_windowed,
+    should_chunk,
+)
 from podmetrix.analyzer.media import media_duration
 from podmetrix.analyzer.progress import Reporter
 from podmetrix.analyzer.scenes import detect_scenes
-from podmetrix.analyzer.transcript import TranscriptCue, transcribe, window_for
-from podmetrix.analyzer.frames import sample_frames
-from podmetrix.analyzer.bookmarks import Bookmark
 from podmetrix.analyzer.segments import Segment
+from podmetrix.analyzer.transcript import TranscriptCue, transcribe, window_for
 
 
 def merge_bookmarks(
@@ -37,8 +41,7 @@ def merge_bookmarks(
     for seg, score, title in kept[1:]:
         if seg.start <= run_end + gap:
             run_end = seg.end
-            if score > run_max_score:
-                run_max_score = score
+            run_max_score = max(run_max_score, score)
         else:
             bookmarks.append(Bookmark(time=run_start, title=run_title, score=run_max_score))
             run_start = seg.start

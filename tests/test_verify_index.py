@@ -1,7 +1,7 @@
 """Index truth-check harness, driven by a scripted judge (no model, no GPU)."""
 import json
 
-from benchmark.marks import MarkFile, Mark, Slice
+from benchmark.marks import Mark, MarkFile, Slice
 from benchmark.verify_index import (
     audit_sheet,
     check_claims,

@@ -102,3 +102,11 @@ def test_every_exporter_accepts_fps_so_callers_need_no_special_cases():
     bms = [Bookmark(time=1.0, title="x", score=1)]
     for name, writer in EXPORTERS.items():
         assert writer(bms, 60), name
+
+
+def test_youtube_no_duplicate_zero_for_subsecond_first_bookmark():
+    bms = [Bookmark(time=0.4, title="Cold open", score=0.5),
+           Bookmark(time=65.0, title="Big play", score=0.8)]
+    lines = EXPORTERS["youtube"](bms).splitlines()
+    assert [ln for ln in lines if ln.startswith("00:00")] == ["00:00 Cold open"]
+    assert "Intro" not in "\n".join(lines)

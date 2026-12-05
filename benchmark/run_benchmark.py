@@ -42,24 +42,12 @@ import sys
 import time
 from pathlib import Path
 
-from podmetrix.analyzer.media import media_duration as probe_duration
-from podmetrix.analyzer.transcript import (
-    TRANSCRIPT_VERSION,
-    TranscriptCue,
-    transcribe,
-)
-from podmetrix.analyzer.highlights import (
-    pick_highlights,
-    pick_highlights_windowed,
-    should_chunk,
-)
-from podmetrix.backends.local import LocalBackend
 from benchmark.baseline import baseline_picks_for
 from benchmark.cache_key import video_id
 from benchmark.metrics import (
     apply_harness_guard,
-    gate_verdict,
     f1,
+    gate_verdict,
     pick_matches,
     pooled_precision,
     pooled_recall,
@@ -67,6 +55,18 @@ from benchmark.metrics import (
     recall,
     valid_picks,
 )
+from podmetrix.analyzer.highlights import (
+    pick_highlights,
+    pick_highlights_windowed,
+    should_chunk,
+)
+from podmetrix.analyzer.media import media_duration as probe_duration
+from podmetrix.analyzer.transcript import (
+    TRANSCRIPT_VERSION,
+    TranscriptCue,
+    transcribe,
+)
+from podmetrix.backends.local import LocalBackend
 
 CACHE_DIR = Path(__file__).parent / ".cache"
 LONG_VIDEO_SECONDS = 7200.0

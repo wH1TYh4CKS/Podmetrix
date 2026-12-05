@@ -2,7 +2,11 @@ import json
 
 import pytest
 
-from podmetrix.analyzer.highlights import build_highlight_prompt, parse_highlights, pick_highlights
+from podmetrix.analyzer.highlights import (
+    build_highlight_prompt,
+    parse_highlights,
+    pick_highlights,
+)
 from podmetrix.analyzer.transcript import TranscriptCue
 from podmetrix.backends.mock import MockBackend
 

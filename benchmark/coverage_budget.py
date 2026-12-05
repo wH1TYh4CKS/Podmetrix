@@ -18,9 +18,9 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from podmetrix.analyzer.audio import find_peaks, peaks_to_windows, select_within_budget
 from benchmark.metrics import overlap_seconds
 from benchmark.weighted_coverage import VOD, cached_cues
+from podmetrix.analyzer.audio import find_peaks, peaks_to_windows, select_within_budget
 
 HERE = Path(__file__).resolve().parent
 RMS_CACHE = HERE / ".cache" / "vod-a_rms_1s.json"

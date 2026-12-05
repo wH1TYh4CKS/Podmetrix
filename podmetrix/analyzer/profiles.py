@@ -17,7 +17,7 @@ points written down so they can be falsified — see `validated` on each.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 
 @dataclass(frozen=True)
@@ -63,7 +63,7 @@ class Profile:
     verbal_cues: tuple[str, ...] = ()
 
     @classmethod
-    def from_dict(cls, data: dict) -> "Profile":
+    def from_dict(cls, data: dict) -> Profile:
         """Build a profile from user-supplied JSON.
 
         Everything except a name has a default, so a user can describe their

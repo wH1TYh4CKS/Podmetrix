@@ -25,8 +25,8 @@ import random
 import statistics as st
 from pathlib import Path
 
-from podmetrix.analyzer.audio import find_peaks, peaks_to_windows, select_within_budget
 from benchmark.metrics import overlap_seconds
+from podmetrix.analyzer.audio import find_peaks, peaks_to_windows, select_within_budget
 
 RANDOM_TRIALS = 300
 

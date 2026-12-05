@@ -9,7 +9,7 @@ import uuid
 
 from podmetrix.analyzer.progress import Cancelled  # re-exported for the server
 
-__all__ = ["Cancelled", "Job", "JOBS"]
+__all__ = ["JOBS", "Cancelled", "Job"]
 
 
 class Job:

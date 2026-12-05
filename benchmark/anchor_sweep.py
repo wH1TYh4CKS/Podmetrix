@@ -23,15 +23,13 @@ Usage:
 
 from __future__ import annotations
 
-from pathlib import Path
-
+from benchmark import derive_truth_from_edit as dt
 from benchmark.derive_truth_from_edit import (
     anchor_edit_to_vod,
     normalize,
     word_index,
 )
-from benchmark import derive_truth_from_edit as dt
-from benchmark.weighted_coverage import CACHE, EDIT, VOD, cached_cues
+from benchmark.weighted_coverage import EDIT, VOD, cached_cues
 
 RATIOS = [0.9, 0.8, 0.7, 0.6, 0.55, 0.5, 0.45]
 

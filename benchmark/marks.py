@@ -41,7 +41,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 DEFAULT_MARK_SECONDS = 10.0
-SLICE_RE = re.compile(r"^#\s*slice\s+(\S+)\s*-\s*(\S+)\s*$", re.I)
+SLICE_RE = re.compile(r"^#\s*slice\s+(\S+)\s*-\s*(\S+)\s*$", re.IGNORECASE)
 RANGE_RE = re.compile(r"^(\S+)\s*-\s*(\S+)\s+(.*\S)\s*$")
 INSTANT_RE = re.compile(r"^(\S+)\s+(.*\S)\s*$")
 

@@ -7,7 +7,7 @@ inert, so pipeline functions stay callable from tests and the CLI.
 
 from __future__ import annotations
 
-from typing import Callable
+from collections.abc import Callable
 
 # Phases the UI knows about. The frontend weights them per mode to compute one
 # honest overall percentage.

@@ -4,8 +4,6 @@ from __future__ import annotations
 
 import sys
 
-from typing import TYPE_CHECKING
-
 from pydantic import BaseModel
 
 
@@ -94,7 +92,7 @@ def transcribe(
     choice, not a default.
     """
     try:
-        from faster_whisper import WhisperModel  # noqa: PLC0415
+        from faster_whisper import WhisperModel
     except ImportError:
         return []
 

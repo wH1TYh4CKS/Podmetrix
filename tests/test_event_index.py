@@ -98,8 +98,8 @@ def test_seeing_prompt_still_asks_for_what_is_on_screen():
 
 def test_only_tiles_touching_a_marked_slice_are_indexed():
     """30 marked minutes shouldn't cost an hour of GPU on 3.7h of footage."""
-    from benchmark.marks import Slice
     from benchmark.event_index import tiles_in_slices
+    from benchmark.marks import Slice
 
     tiles = [(0.0, 90.0), (90.0, 180.0), (1200.0, 1290.0), (1290.0, 1380.0)]
     picked = tiles_in_slices(tiles, (Slice(1200.0, 1350.0),))
@@ -108,8 +108,8 @@ def test_only_tiles_touching_a_marked_slice_are_indexed():
 
 def test_slice_filtering_keeps_original_tile_numbers():
     """So a later full run resumes into the same file instead of duplicating."""
-    from benchmark.marks import Slice
     from benchmark.event_index import tiles_in_slices
+    from benchmark.marks import Slice
 
     tiles = [(t * 90.0, t * 90.0 + 90.0) for t in range(20)]
     assert [i for i, _ in tiles_in_slices(tiles, (Slice(900.0, 1000.0),))] == [10, 11]
