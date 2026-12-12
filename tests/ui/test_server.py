@@ -117,6 +117,20 @@ def test_progress_stream_emits_named_events():
     assert "moment" in events  # highlights stream while the job is still running
 
 
+def test_progress_stream_on_finished_job_with_empty_queue_ends():
+    jid = _run_job()
+    with client.stream("GET", f"/progress/{jid}") as r:  # first client drains the queue
+        for line in r.iter_lines():
+            if line == "event: done":
+                break
+    events = []
+    with client.stream("GET", f"/progress/{jid}") as r:  # reconnect: queue is empty
+        for line in r.iter_lines():
+            if line.startswith("event: "):
+                events.append(line[len("event: "):])
+    assert events == ["done"]
+
+
 def test_cancel_stops_job_and_keeps_partial_moments(monkeypatch):
     from podmetrix.analyzer.segments import Segment
 

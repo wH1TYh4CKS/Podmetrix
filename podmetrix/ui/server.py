@@ -232,6 +232,7 @@ def job_status(job_id: str):
 
 
 TERMINAL_EVENTS = ("done", "cancelled", "error_event")
+_STATUS_TERMINAL = {"done": "done", "cancelled": "cancelled", "error": "error_event"}
 
 
 @app.get("/progress/{job_id}")
@@ -243,6 +244,16 @@ async def progress(job_id: str):
         idle = 0.0
         while True:
             events = job.drain()
+            if not events and job.status in _STATUS_TERMINAL:
+                # Reconnect after the queue was drained: end from job.status.
+                event = _STATUS_TERMINAL[job.status]
+                data = {
+                    "done": lambda: job_summary(job),
+                    "cancelled": lambda: {"momentsKept": len(job.bookmarks)},
+                    "error": lambda: {"phase": job.phase, "message": job.error},
+                }[job.status]()
+                yield f"event: {event}\ndata: {json.dumps(data)}\n\n"
+                return
             for event, data in events:
                 yield f"event: {event}\ndata: {json.dumps(data)}\n\n"
                 if event in TERMINAL_EVENTS:
