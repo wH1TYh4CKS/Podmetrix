@@ -495,10 +495,10 @@ def test_runner_filters_engine_and_baseline_identically():
 
 class _CapturingClient:
     def __init__(self):
-        self.payload = None
+        self.payload: dict = {}
 
     def post(self, url, json=None, headers=None):
-        self.payload = json
+        self.payload = json or {}
         return self
 
     def raise_for_status(self):

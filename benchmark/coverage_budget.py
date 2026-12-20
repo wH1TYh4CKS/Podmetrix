@@ -75,6 +75,7 @@ def main() -> None:
                     best = (cov, q, lead, tail, budget, n, spent, len(chosen))
             print("   ".join(row))
 
+    assert best is not None, "no window set fits the review budget"
     cov, q, lead, tail, budget, n, spent, count = best
     print(
         f"\nbest within a 30-minute review budget:\n"

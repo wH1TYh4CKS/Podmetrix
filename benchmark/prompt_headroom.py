@@ -443,8 +443,8 @@ def decide(results: dict) -> dict:
 
     lines = [
         f"spread across arms : {spread:.2f}x  "
-        f"(best {max(lifts, key=lifts.get)} {max(lifts.values()):.2f}x, "
-        f"worst {min(lifts, key=lifts.get)} {min(lifts.values()):.2f}x)"
+        f"(best {max(lifts, key=lambda a: lifts[a])} {max(lifts.values()):.2f}x, "
+        f"worst {min(lifts, key=lambda a: lifts[a])} {min(lifts.values()):.2f}x)"
     ]
     if noise is None:
         lines.append("noise floor        : not measured (P0b missing)")

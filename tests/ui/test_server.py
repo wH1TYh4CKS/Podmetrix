@@ -24,6 +24,7 @@ def _run_job():
     assert r.status_code == 200
     jid = r.json()["job_id"]
     # poll until done (bounded)
+    s: dict = {}
     for _ in range(100):
         s = client.get(f"/jobs/{jid}").json()
         if s["status"] in ("done", "error"):
@@ -81,6 +82,7 @@ def test_transcript_mode_report(monkeypatch):
     })
     assert r.status_code == 200
     jid = r.json()["job_id"]
+    s: dict = {}
     for _ in range(100):
         s = client.get(f"/jobs/{jid}").json()
         if s["status"] in ("done", "error"):
@@ -154,6 +156,7 @@ def test_cancel_stops_job_and_keeps_partial_moments(monkeypatch):
         time.sleep(0.05)
 
     assert client.post(f"/cancel/{jid}").json()["status"] == "cancelling"
+    s: dict = {}
     for _ in range(100):
         s = client.get(f"/jobs/{jid}").json()
         if s["status"] != "running":

@@ -1,5 +1,7 @@
 """Engine selection — a trial run must be attributable to the model that made it."""
 
+from typing import Any, cast
+
 import pytest
 
 from benchmark.judges import DEFAULT_MODELS, LOCAL_KINDS, build_judge, judge_label
@@ -13,14 +15,14 @@ def test_every_local_kind_has_a_model_name_for_the_manifest():
 
 
 def test_deepseek_resolves_to_the_local_endpoint_with_pinned_sampling():
-    judge = build_judge("deepseek", base_url="http://127.0.0.1:8000/v1")
+    judge = cast(Any, build_judge("deepseek", base_url="http://127.0.0.1:8000/v1"))
     assert judge.model == DEFAULT_MODELS["deepseek"]
     assert judge.base_url == "http://127.0.0.1:8000/v1"
     assert judge.temperature == 0.0 and judge.seed == 0
 
 
 def test_explicit_model_overrides_the_kind_default():
-    judge = build_judge("deepseek", "some/other-gguf")
+    judge = cast(Any, build_judge("deepseek", "some/other-gguf"))
     assert judge.model == "some/other-gguf"
 
 

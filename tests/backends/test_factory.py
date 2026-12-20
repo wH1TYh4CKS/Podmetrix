@@ -1,5 +1,7 @@
 """Backend factory — v1 maps locally, so cloud has to be asked for explicitly."""
 
+from typing import Any, cast
+
 import pytest
 
 from podmetrix.backends import build_backend
@@ -27,7 +29,7 @@ def test_cloud_is_refused_by_default():
 
 
 def test_cloud_is_reachable_when_explicitly_allowed():
-    backend = build_backend(CLOUD, allow_cloud=True)
+    backend = cast(Any, build_backend(CLOUD, allow_cloud=True))
     assert backend.model == "gpt-4o"
 
 

@@ -207,7 +207,7 @@ def gate_verdict(
     must FAIL the lift check, not pass it by infinity. The lift field
     serializes as ``None`` for JSON safety on a zero baseline.
     """
-    checks = {
+    checks: dict = {
         "precision_threshold": precision_threshold,
         "precision": round(cur_precision, 3),
         "lift_threshold": lift_threshold,

@@ -94,9 +94,9 @@ class MarkHandler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
     config: dict = {}
 
-    def log_message(self, fmt: str, *args) -> None:
+    def log_message(self, format: str, *args) -> None:
         if "/video" not in (self.path or ""):
-            super().log_message(fmt, *args)
+            super().log_message(format, *args)
 
     # -- routing ---------------------------------------------------------
 
