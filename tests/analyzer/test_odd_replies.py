@@ -1,6 +1,7 @@
 """Odd model replies must not lose the rest of a run."""
 
 import json
+import math
 
 import pytest
 
@@ -65,3 +66,30 @@ def test_a_refused_scene_is_retried_then_recorded_as_unscored_and_the_run_contin
     bms = analyze(VIDEO, RefusesFirstScene(), threshold=0.5, report=report, cues=[])
     assert [b.time for b in bms] == [5.0]
     assert report.unscored == [0.0]
+
+
+@pytest.mark.parametrize("bad", ["NaN", '"nan"', "Infinity", '"inf"', "1e999"])
+@pytest.mark.parametrize("duration", [None, 100.0])
+@pytest.mark.parametrize("field", ["start", "end"])
+def test_a_non_finite_time_never_becomes_a_marker(bad, duration, field):
+    item = {"start": "10", "end": "50"}
+    item[field] = "@@"
+    text = json.dumps({"highlights": [item, {"start": 20, "end": 60, "title": "ok"}]})
+    text = text.replace('"@@"', bad)
+    bms = _bookmarks_from_highlights(parse_highlights(text), duration)
+    assert all(math.isfinite(b.time) for b in bms)
+    assert all(b.end is None or math.isfinite(b.end) for b in bms)
+    if field == "start":
+        assert [b.time for b in bms] == [20.0]
+
+
+@pytest.mark.parametrize("quote", ['"', ""])
+def test_colon_times_are_read_the_same_with_and_without_quotes(quote):
+    def one(t):
+        text = '{"highlights": [{"start": %s%s%s, "title": "t"}]}' % (quote, t, quote)
+        items = parse_highlights(text)["highlights"]
+        return items[0]["start"] if items else None
+
+    assert one("12:30") == 750.0
+    assert one("1:02:03") == 3723.0
+    assert one("1:2:3:4") is None

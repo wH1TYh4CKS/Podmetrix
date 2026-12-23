@@ -11,6 +11,7 @@ product's method.
 from __future__ import annotations
 
 import json
+import math
 import os
 import re
 
@@ -59,22 +60,40 @@ TRANSCRIPT:
 
 
 def parse_seconds(value) -> float | None:
-    """A model's time value as seconds: 90, "90", "12:30" or "1:02:03". None if unusable."""
+    """A model's time value as seconds: 90, "90", "12:30" or "1:02:03".
+
+    None if unusable: not a time, more than three colon parts, or not a finite number.
+    """
     if isinstance(value, bool):
         return None
-    if isinstance(value, (int, float)):
-        return float(value)
-    if not isinstance(value, str):
+    if isinstance(value, str):
+        parts = value.strip().split(":")
+        if not value.strip() or len(parts) > 3:
+            return None
+        try:
+            nums = [float(p) for p in parts]
+        except ValueError:
+            return None
+        seconds = 0.0
+        for n in nums:
+            seconds = seconds * 60 + n
+    elif isinstance(value, (int, float)):
+        try:
+            seconds = float(value)
+        except OverflowError:
+            return None
+    else:
         return None
-    parts = value.strip().split(":")
-    try:
-        nums = [float(p) for p in parts]
-    except ValueError:
-        return None
-    seconds = 0.0
-    for n in nums:
-        seconds = seconds * 60 + n
-    return seconds if value.strip() else None
+    return seconds if math.isfinite(seconds) else None
+
+
+_BARE_CLOCK = re.compile(r"(:\s*)(\d+(?::\d+)+)(?=\s*[,}\]])")
+
+
+def _bare_clock_to_seconds(m: re.Match) -> str:
+    """An unquoted ``1:30`` or ``1:02:03`` as a JSON number; ``null`` if unusable."""
+    seconds = parse_seconds(m[2])
+    return m[1] + ("null" if seconds is None else repr(seconds))
 
 
 def _clean_items(items) -> list[dict]:
@@ -98,16 +117,14 @@ def _clean_items(items) -> list[dict]:
 def parse_highlights(text: str) -> dict:
     """Extract the JSON object from a model reply, tolerant of common slop.
 
-    Strips trailing commas and converts ``MM:SS`` timestamps to seconds before
-    parsing. Raises ``ValueError`` when no JSON object is present.
+    Strips trailing commas and converts bare ``MM:SS`` and ``H:MM:SS`` times to
+    seconds before parsing; quoted ones are read by ``parse_seconds``. Raises ``ValueError`` when no JSON object is present.
     """
     m = re.search(r"\{.*\}", text, re.DOTALL)
     if not m:
         raise ValueError(f"no JSON object in reply: {text[:120]!r}")
     raw = re.sub(r",\s*([}\]])", r"\1", m.group(0))  # trailing commas
-    raw = re.sub(  # MM:SS -> seconds
-        r":\s*(\d+):(\d\d)", lambda g: f": {int(g[1]) * 60 + int(g[2])}", raw
-    )
+    raw = _BARE_CLOCK.sub(_bare_clock_to_seconds, raw)  # 1:30 or 1:02:03 -> seconds
     data = json.loads(raw)
     if not isinstance(data, dict):
         raise ValueError(f"reply JSON is not an object: {text[:120]!r}")
