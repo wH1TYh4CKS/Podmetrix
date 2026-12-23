@@ -32,17 +32,13 @@ ollama pull qwen2.5vl:7b
 
 Click **Test connection** to confirm Podmetrix can reach it.
 
-## Option B — Cloud API (no GPU, pay per use with YOUR key)
+## Option B — Cloud API (planned, not available)
 
-No local model needed. Podmetrix calls the provider with the key **you** supply.
-Nothing is routed through us; you are billed directly by the provider.
-
-- **Gemini** (cheapest vision, recommended): get a key at aistudio.google.com →
-  Backend → *Cloud API* → Gemini → model `gemini-1.5-flash` → paste key.
-- **OpenAI**: key from platform.openai.com → model e.g. `gpt-4o-mini`.
+Cloud backends are switched off in this version: the server refuses them, and the page
+does not offer them. The code stays in `podmetrix/backends/cloud.py` for a later
+version. Use Option A.
 
 ## Notes
 
-- Longer videos = more model calls. Local = free but slower; cloud = fast but costs per call.
-- No video ever leaves your machine on the local option. On the cloud option,
-  sampled frames are sent to the provider you chose.
+- Longer videos = more model calls. A local model costs nothing per call but is slower.
+- No video leaves your machine unless your model endpoint is on another machine.

@@ -8,15 +8,15 @@ Podmetrix is built so your footage never leaves your control.
 
 - **Local GPU** — the video, frames, and transcript are processed entirely on
   your own machine. Nothing is uploaded, ever.
-- **Cloud API** — frames and transcript are sent only to the provider you pick
-  (OpenAI or Google Gemini), using *your own* API key, under your own account
-  and their terms. Podmetrix is never in the middle.
+- **Cloud API** — planned, not available: the server refuses cloud backends in this
+  version. If it is added, frames and transcript would go only to the provider you
+  pick, with your own API key.
 
 There is no Podmetrix server, no account, no upload, no cloud storage.
 
 ## The hosts Podmetrix contacts
 
-1. **Your chosen backend** — the local URL you enter, or your cloud provider.
+1. **Your chosen backend** — the model URL you enter.
 2. **Hugging Face** — once, to download the Whisper `small` speech model the first
    time a transcript run needs it (a container keeps it in its cache volume).
 

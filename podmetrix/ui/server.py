@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 import pathlib
 import threading
 import time
@@ -55,6 +56,10 @@ def index():
 def get_config():
     # never return the key itself — only whether one is stored (A2)
     out = {"cloud_key_set": bool(config.load_secret(config.CLOUD_API_KEY))}
+    # The address and model the container was started with, so the form opens on them.
+    for key, env in (("openai_base_url", "OPENAI_BASE_URL"), ("model", "PODMETRIX_MODEL")):
+        if os.environ.get(env):
+            out[key] = os.environ[env]
     demo = getattr(app.state, "demo_job_id", None)
     if demo:
         out.update(demo_job_id=demo, demo_note=DEMO_NOTE)
@@ -82,8 +87,8 @@ def test_backend(cfg: dict):
             url = cfg["base_url"].rstrip("/") + "/models"
             headers = {"Authorization": f"Bearer {cfg['api_key']}"} if cfg.get("api_key") else {}
             httpx.get(url, headers=headers, timeout=10).raise_for_status()
-        elif cfg.get("kind") == "cloud" and not cfg.get("api_key"):
-            return {"ok": False, "error": "api key required"}
+        elif cfg.get("kind") == "cloud":
+            build_backend(cfg)  # refuses cloud, as /analyze does
         return {"ok": True}
     except Exception as e:  # noqa: BLE001 - reported to UI
         return {"ok": False, "error": str(e)}

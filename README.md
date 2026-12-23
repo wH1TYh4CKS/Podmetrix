@@ -138,7 +138,7 @@ scene cuts.
   so it is a guard against hardcoded hosts, not proof of no egress.
 - **The event limit is the dominant knob.** In the measured grid it moved recall far
   more than the frame count (table above).
-- **Secrets never touch disk.** The cloud API key lives in the OS keychain on desktop
+- **Secrets never touch disk.** The cloud API key (cloud backends are planned, not yet enabled) lives in the OS keychain on desktop
   and in an environment variable in a container ([`podmetrix/config.py`](podmetrix/config.py)) —
   never in a file, never in localStorage.
 
@@ -189,7 +189,7 @@ python -m podmetrix.mapper --index index.jsonl --out markers.fcpxml --format fcp
 | Path | |
 |---|---|
 | `podmetrix/analyzer/` | scene detect, transcribe, keyframe sample, score, merge |
-| `podmetrix/backends/` | local + cloud vision backends behind one interface |
+| `podmetrix/backends/` | local vision backend (a cloud backend exists but is switched off) |
 | `podmetrix/export/` | the six marker writers |
 | `podmetrix/ui/` | FastAPI server + web frontend |
 | `podmetrix/serve.py` | headless entry point (the container runs this) |

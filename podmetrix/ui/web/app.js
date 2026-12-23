@@ -29,6 +29,8 @@ function setMode(m) {
   document.querySelectorAll("#mode-seg button").forEach((btn) => {
     btn.setAttribute("aria-pressed", btn.dataset.mode === m);
   });
+  // Transcript mode never reads the sensitivity threshold.
+  $("threshold").disabled = m === "transcript";
 }
 document.querySelectorAll("#mode-seg button").forEach((btn) => {
   btn.onclick = () => setMode(btn.dataset.mode);
@@ -120,6 +122,18 @@ $("prof-save").onclick = async () => {
 };
 loadBackend();
 updateEngineDetail();
+
+/* A server started with OPENAI_BASE_URL / PODMETRIX_MODEL opens the form on them,
+   unless the user already saved a backend of their own. */
+(async function prefillFromServer() {
+  if (localStorage.getItem(BK)) return;
+  try {
+    const cfg = await (await fetch("/config")).json();
+    if (cfg.openai_base_url) $("base_url").value = cfg.openai_base_url;
+    if (cfg.model) $("local_model").value = cfg.model;
+    updateEngineDetail();
+  } catch { /* server unreachable: keep the form defaults */ }
+})();
 
 $("threshold").oninput = () => ($("thval").textContent = parseFloat($("threshold").value).toFixed(2));
 
