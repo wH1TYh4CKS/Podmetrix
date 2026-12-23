@@ -1,9 +1,11 @@
+import subprocess
 import time
 
 import pytest
 from fastapi.testclient import TestClient
 
-from podmetrix.ui.server import app
+from podmetrix.backends.base import BackendError
+from podmetrix.ui.server import JOBS, app
 
 client = TestClient(app)
 
@@ -180,3 +182,52 @@ def test_missing_video_400():
     })
     assert r.status_code == 400
     assert "not found" in r.json()["detail"]
+
+
+def test_analyze_without_a_backend_says_what_is_missing():
+    r = client.post("/analyze", json={"video_path": "tests/fixtures/sample.mp4"})
+    assert r.status_code == 400
+    detail = r.json()["detail"]
+    assert detail != "'backend'" and "backend" in detail and "missing" in detail
+
+
+def test_an_audio_only_file_is_refused_and_creates_no_job(tmp_path):
+    audio = tmp_path / "tone.mp4"
+    made = subprocess.run(
+        ["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "sine=duration=1", "-c:a", "aac", str(audio)],
+        capture_output=True,
+    )
+    assert made.returncode == 0, made.stderr
+    r = client.post("/analyze", json={
+        "video_path": str(audio), "backend": {"kind": "mock"}, "mode": "vision"})
+    assert r.status_code == 400
+    assert "no video stream" in r.json()["detail"]
+    assert "job_id" not in r.json()
+
+
+class _RefusesFirstScene:
+    """Refuses both tries on the first scene, scores the others."""
+
+    def __init__(self):
+        self.calls = 0
+
+    def score(self, frames, transcript, criteria=""):
+        self.calls += 1
+        if self.calls <= 2:
+            raise BackendError("no interest score in reply: 'I cannot help'")
+        return 0.9
+
+
+def test_scenes_the_model_never_scored_reach_the_job_report(monkeypatch):
+    monkeypatch.setattr("podmetrix.ui.server.build_backend", lambda cfg: _RefusesFirstScene())
+    r = client.post("/analyze", json={
+        "video_path": "tests/fixtures/sample.mp4", "backend": {"kind": "mock"},
+        "threshold": 0.5, "mode": "vision"})
+    assert r.status_code == 200
+    jid = r.json()["job_id"]
+    for _ in range(100):
+        if client.get(f"/jobs/{jid}").json()["status"] in ("done", "error"):
+            break
+        time.sleep(0.1)
+    assert JOBS[jid].status == "done"
+    assert JOBS[jid].report["unscored_scenes"] == [0.0]

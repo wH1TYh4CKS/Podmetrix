@@ -227,6 +227,11 @@ def probe(payload: dict):
 @app.post("/analyze")
 def start_analyze(payload: dict):
     purge_stale(JOBS)
+    if not isinstance(payload.get("backend"), dict):
+        raise HTTPException(
+            400, 'the "backend" setting is missing: send the model server to use, '
+                 'for example {"kind": "local", "base_url": "...", "model": "..."}'
+        )
     try:
         backend = build_backend(payload["backend"])
     except (KeyError, ValueError) as e:
