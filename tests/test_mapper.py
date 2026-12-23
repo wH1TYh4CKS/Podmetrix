@@ -110,3 +110,10 @@ def test_offset_moves_a_span_end_with_its_start():
 
 def test_no_offset_leaves_markers_alone():
     assert bookmarks_from_index([ROW])[0].time == 1712.0
+
+
+def test_index_score_is_rescaled_to_the_zero_to_one_scale_of_the_page():
+    # The index scores 0-10; the page shows score * 100 as a percentage, so an
+    # unscaled 8 would be displayed as 800%.
+    assert [m.score for m in event_bookmarks(ROW)] == [0.7, 0.7]
+    assert stretch_bookmark({**ROW, "score": 25}).score == 1.0

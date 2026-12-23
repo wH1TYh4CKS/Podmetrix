@@ -20,8 +20,33 @@ jobs:
 
       - name: Install dependencies
         run: |
-          pip install -r requirements.txt
+          pip install -e .
           pip install pytest
 
       - name: Run tests
         run: pytest -q
+
+  install:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build the wheel
+        run: |
+          pip install build
+          python -m build --wheel --outdir dist .
+
+      - name: Install it in a clean environment and start the demo
+        run: |
+          python -m venv /tmp/clean
+          /tmp/clean/bin/pip install dist/*.whl
+          /tmp/clean/bin/python -c "import faster_whisper"
+          /tmp/clean/bin/podmetrix-serve --help
+          cd /tmp
+          /tmp/clean/bin/podmetrix-serve --demo --port 8765 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8765/ -o /dev/null && break; sleep 1; done
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8765/)" = 200

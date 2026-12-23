@@ -1,0 +1,3 @@
+{"index": 0, "start": 0.0, "end": 4.0, "label": "test pattern, nothing happens", "score": 1, "events": []}
+{"index": 1, "start": 4.0, "end": 7.0, "label": "sample stretch with two events", "score": 8, "events": [{"at": 4.5, "text": "first sample event (hand-written)"}, {"at": 6.0, "text": "second sample event (hand-written)"}]}
+{"index": 2, "start": 7.0, "end": 10.0, "label": "sample stretch with one event", "score": 5, "events": [{"at": 8.0, "text": "third sample event (hand-written)"}]}

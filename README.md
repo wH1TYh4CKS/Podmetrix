@@ -1,8 +1,19 @@
 # Podmetrix
 
-**A local AI that watches your footage so you don't have to.** Drop in a 1–3 hour
-recording; get back a timeline of labelled, timestamped bookmarks, imported straight
-into your editor as markers. Nothing is uploaded — the model runs on your GPU.
+Podmetrix turns a long recording into timestamped markers for your editor: YouTube
+chapters, Resolve EDL, Premiere CSV, Final Cut XML, CSV or JSON. The web app picks
+highlights with a vision model you run yourself. `benchmark/event_index.py` builds the
+full index of every stretch, and `podmetrix.mapper` turns that index into markers.
+Nothing is uploaded. Try it with no GPU and no model:
+
+```bash
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e .
+podmetrix-serve --demo        # open http://127.0.0.1:8765
+```
+
+The demo shows a bundled 10-second test clip with a hand-written sample index. No model
+runs. Needs Python 3.10 to 3.12; ffmpeg is needed for real runs.
 
 ---
 
@@ -128,12 +139,16 @@ docker compose up
 Need a model? [`docs/backend-setup.md`](docs/backend-setup.md) has vLLM and Ollama
 recipes by VRAM size.
 
-**From source**
+**From source** (Python 3.10 to 3.12, ffmpeg on the PATH, a virtual environment)
 
 ```bash
-pip install -r requirements.txt
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e .
 podmetrix-serve                       # headless, http://127.0.0.1:8765
 ```
+
+A real run needs an OpenAI-compatible model endpoint; enter its address in the page's
+settings. The first transcript run also downloads the Whisper `small` model once.
 
 ```bash
 pip install -r requirements-desktop.txt
@@ -161,7 +176,8 @@ python -m podmetrix.mapper --index index.jsonl --out markers.fcpxml --format fcp
 ## Tests
 
 ```bash
-pytest -q        # 187 tests
+pip install pytest
+pytest -q
 ```
 
 They stub Whisper and the network, so they run without a GPU or a model.

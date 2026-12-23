@@ -559,4 +559,21 @@ $("coach-ok").onclick = () => { $("coach").hidden = true; localStorage.setItem(S
   showState("idle");
   setStep($("video").value ? 2 : 1);
   setRunning(false, { hasResults: false });
+  loadDemo();
 })();
+
+/* ---- demo mode (podmetrix-serve --demo): show the bundled sample result ---- */
+async function loadDemo() {
+  let cfg = {};
+  try { cfg = await (await fetch("/config")).json(); } catch { return; }
+  if (!cfg.demo_job_id) return;
+  jobId = cfg.demo_job_id;
+  $("player").src = `/media/${jobId}`;
+  $("video-title").textContent = "Demo sample";
+  await loadBookmarks();
+  showState("loaded");
+  setStep(4);
+  $("progress-text").textContent = cfg.demo_note;
+  $("run").disabled = true;
+  toast(cfg.demo_note);
+}

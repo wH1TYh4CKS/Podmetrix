@@ -20,13 +20,30 @@ from podmetrix.analyzer.progress import Reporter
 from podmetrix.analyzer.reel import CLIP_SECONDS, ReelError, build_reel
 from podmetrix.backends import build_backend
 from podmetrix.export import EXPORTERS
+from podmetrix.mapper import bookmarks_from_index, load_index
 from podmetrix.ui.state import JOBS, Cancelled, Job, purge_stale
 
 WEB_DIR = pathlib.Path(__file__).parent / "web"
+DEMO_DIR = pathlib.Path(__file__).resolve().parent.parent / "demo"
+DEMO_NOTE = ("Demo: a hand-written sample index for a 10-second test clip. "
+             "No model is running and nothing was analysed.")
 
 
 app = FastAPI(title="Podmetrix")
 app.mount("/static", StaticFiles(directory=str(WEB_DIR)), name="static")
+
+
+def enable_demo() -> str:
+    """Register one finished job built from the bundled sample; return its id."""
+    job = Job()
+    job.status = "done"
+    job.created_at = float("inf")  # never purged as stale
+    job.video_path = str(DEMO_DIR / "sample.mp4")
+    job.bookmarks = bookmarks_from_index(load_index(DEMO_DIR / "index.jsonl"))
+    job.report = {"video_title": "Demo sample", "description": DEMO_NOTE}
+    JOBS[job.id] = job
+    app.state.demo_job_id = job.id
+    return job.id
 
 
 @app.get("/")
@@ -37,7 +54,11 @@ def index():
 @app.get("/config")
 def get_config():
     # never return the key itself — only whether one is stored (A2)
-    return {"cloud_key_set": bool(config.load_secret(config.CLOUD_API_KEY))}
+    out = {"cloud_key_set": bool(config.load_secret(config.CLOUD_API_KEY))}
+    demo = getattr(app.state, "demo_job_id", None)
+    if demo:
+        out.update(demo_job_id=demo, demo_note=DEMO_NOTE)
+    return out
 
 
 @app.post("/config")

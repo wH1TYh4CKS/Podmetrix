@@ -12,7 +12,7 @@ import argparse
 
 import uvicorn
 
-from podmetrix.ui.server import app
+from podmetrix.ui.server import app, enable_demo
 
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 8765
@@ -28,11 +28,19 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help=f"bind address (default {DEFAULT_HOST}; use 0.0.0.0 in a container)",
     )
     p.add_argument("--port", type=int, default=DEFAULT_PORT, help=f"default {DEFAULT_PORT}")
+    p.add_argument(
+        "--demo",
+        action="store_true",
+        help="open the page on a bundled sample result; no model or GPU is used",
+    )
     return p.parse_args(argv)
 
 
 def main(argv: list[str] | None = None) -> None:
     args = parse_args(argv)
+    if args.demo:
+        enable_demo()
+        print("Demo: bundled sample clip with a hand-written index. No model is running.")
     uvicorn.run(app, host=args.host, port=args.port, log_level="info")
 
 

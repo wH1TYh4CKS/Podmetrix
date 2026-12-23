@@ -93,7 +93,10 @@ def transcribe(
     """
     try:
         from faster_whisper import WhisperModel
-    except ImportError:
+    except ImportError as exc:
+        # Say what is missing; blaming the video sends you to the wrong place.
+        print(f"transcribe: cannot import faster_whisper: {type(exc).__name__}: {exc}",
+              file=sys.stderr)
         return []
 
     try:

@@ -50,9 +50,14 @@ def _title(text: str, fallback: str) -> str:
 
 
 def _score(row: dict) -> float:
-    """Rank as a number. Absent rank is 0, never a guess."""
+    """Index rank (0-10) on the 0-1 scale the page and the exports use.
+
+    Absent rank is 0, never a guess. Unscaled, a rank of 8 would show as 800%.
+    """
     value = row.get("score")
-    return float(value) if isinstance(value, (int, float)) else 0.0
+    if not isinstance(value, (int, float)):
+        return 0.0
+    return min(max(float(value) / 10.0, 0.0), 1.0)
 
 
 def stretch_bookmark(row: dict) -> Bookmark:
