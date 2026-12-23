@@ -11,8 +11,10 @@ services:
     image: podmetrix:local
     container_name: podmetrix
     ports:
-      - "8765:8765"
+      - "127.0.0.1:8765:8765"
     environment:
+      # The only folder the server will read videos from (the mount below).
+      PODMETRIX_MEDIA_DIR: "/media"
       # Your OpenAI-compatible vision endpoint. From inside a container,
       # a model served on the host is host.docker.internal, not localhost.
       OPENAI_BASE_URL: "${OPENAI_BASE_URL:-http://host.docker.internal:8000/v1}"

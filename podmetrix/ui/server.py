@@ -13,6 +13,7 @@ import httpx
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, PlainTextResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from podmetrix import config
 from podmetrix.analyzer.bookmarks import Bookmark
@@ -31,7 +32,47 @@ DEMO_NOTE = ("Demo: a hand-written sample index for a 10-second test clip. "
 
 
 app = FastAPI(title="Podmetrix")
+
+# Only answer to the machine's own names. A page on another site that makes the
+# browser call this server (DNS rebinding) arrives with a foreign Host header.
+ALLOWED_HOSTS = ["localhost", "127.0.0.1", "[::1]", "::1"] + [
+    h.strip() for h in os.environ.get("PODMETRIX_ALLOWED_HOSTS", "").split(",") if h.strip()
+]
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=ALLOWED_HOSTS)
 app.mount("/static", StaticFiles(directory=str(WEB_DIR)), name="static")
+
+
+def checked_video(path_text: str) -> pathlib.Path:
+    """The path as a Path, only if it is a video the server may read.
+
+    Raises HTTPException(400) otherwise. With PODMETRIX_MEDIA_DIR set (the
+    container sets it) the file must sit inside that folder after symlinks and
+    ".." are resolved; in every case ffprobe must find a video stream, so a text
+    file is never stored on a job and never served back.
+    """
+    import subprocess
+
+    path = pathlib.Path(path_text).expanduser()
+    media_dir = os.environ.get("PODMETRIX_MEDIA_DIR")
+    if media_dir:
+        root = pathlib.Path(media_dir).resolve()
+        if not path.resolve().is_relative_to(root):
+            raise HTTPException(400, "video is not inside the media folder")
+    if not path.is_file():
+        raise HTTPException(400, "video not found on this machine")
+    try:
+        out = subprocess.run(
+            ["ffprobe", "-v", "error", "-select_streams", "v:0",
+             "-show_entries", "stream=codec_type", "-of", "csv=p=0", str(path)],
+            capture_output=True, timeout=20, check=True, text=True,
+        ).stdout
+    except FileNotFoundError:
+        raise HTTPException(500, "ffprobe not installed")
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+        raise HTTPException(400, "could not read this file as video")
+    if "video" not in out:
+        raise HTTPException(400, "this file has no video stream")
+    return path
 
 
 def enable_demo() -> str:
@@ -157,9 +198,7 @@ def probe(payload: dict):
     """Duration/size/resolution for the file card, via ffprobe (argv, no shell)."""
     import subprocess
 
-    path = pathlib.Path((payload.get("video_path") or "").strip())
-    if not path.is_file():
-        raise HTTPException(400, "video not found on this machine")
+    path = checked_video((payload.get("video_path") or "").strip())
     try:
         out = subprocess.run(
             ["ffprobe", "-v", "quiet", "-print_format", "json",
@@ -193,8 +232,7 @@ def start_analyze(payload: dict):
     video = payload.get("video_path")
     if not video:
         raise HTTPException(400, "video_path required")
-    if not pathlib.Path(video).is_file():
-        raise HTTPException(400, f"video not found on this machine: {video}")
+    video = str(checked_video(video))
     threshold = float(payload.get("threshold", 0.5))
     criteria = (payload.get("criteria") or "").strip()
     mode = payload.get("mode", "transcript")

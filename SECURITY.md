@@ -26,6 +26,20 @@ check. `tests/test_no_egress.py` scans the project's `.py` files for hardcoded
 watch what libraries do at run time, so it guards against hardcoded hosts; it does
 not prove the list above.
 
+## Who can reach the server
+
+The web server has no login, so it is kept to your own machine:
+
+- `docker-compose.yml` publishes port 8765 on `127.0.0.1` only.
+- The server answers only to the Host names `localhost`, `127.0.0.1` and `[::1]`
+  (add more with `PODMETRIX_ALLOWED_HOSTS`, comma-separated).
+- A video is accepted only if `ffprobe` finds a video stream in it. When
+  `PODMETRIX_MEDIA_DIR` is set (the container sets it to `/media`) the file must also
+  sit inside that folder. From source it is unset, so any readable video file is
+  allowed; set it to restrict the server to one folder.
+
+Do not start `podmetrix-serve --host 0.0.0.0` on a network you do not trust.
+
 ## Your API key
 
 Your cloud API key is *your* secret.
