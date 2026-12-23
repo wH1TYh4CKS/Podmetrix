@@ -98,7 +98,7 @@ def fcpxml_markers(bms: list["Bookmark"], fps: int = 25) -> str:
         f = int(round(bm.time * fps))
         markers.append(
             f'          <marker start="{f}/{fps}s" duration="1/{fps}s" '
-            f'value="{escape(bm.title)}"/>'
+            f'value="{escape(bm.title, {chr(34): "&quot;"})}"/>'
         )
     markers_xml = "\n".join(markers)
 

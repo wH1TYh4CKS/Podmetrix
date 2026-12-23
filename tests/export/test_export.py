@@ -110,3 +110,13 @@ def test_youtube_no_duplicate_zero_for_subsecond_first_bookmark():
     lines = EXPORTERS["youtube"](bms).splitlines()
     assert [ln for ln in lines if ln.startswith("00:00")] == ["00:00 Cold open"]
     assert "Intro" not in "\n".join(lines)
+
+
+def test_fcpxml_with_quotes_ampersand_and_angle_brackets_parses():
+    from xml.etree import ElementTree
+
+    bad = [Bookmark(time=1.0, title='He said "clip that" & <left>', score=0.5)]
+    root = ElementTree.fromstring(EXPORTERS["fcpxml"](bad))
+    marker = root.find(".//marker")
+    assert marker is not None
+    assert marker.get("value") == 'He said "clip that" & <left>'

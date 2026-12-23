@@ -58,6 +58,43 @@ TRANSCRIPT:
 {lines}"""
 
 
+def parse_seconds(value) -> float | None:
+    """A model's time value as seconds: 90, "90", "12:30" or "1:02:03". None if unusable."""
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, (int, float)):
+        return float(value)
+    if not isinstance(value, str):
+        return None
+    parts = value.strip().split(":")
+    try:
+        nums = [float(p) for p in parts]
+    except ValueError:
+        return None
+    seconds = 0.0
+    for n in nums:
+        seconds = seconds * 60 + n
+    return seconds if value.strip() else None
+
+
+def _clean_items(items) -> list[dict]:
+    """Keep items that carry a usable start; give them seconds and default text."""
+    cleaned = []
+    for item in items if isinstance(items, list) else []:
+        if not isinstance(item, dict):
+            continue
+        start = parse_seconds(item.get("start"))
+        if start is None or start < 0:
+            continue
+        end = parse_seconds(item.get("end"))
+        cleaned.append({
+            **item,
+            "start": start,
+            "end": end if end is not None and end > start else None,
+        })
+    return cleaned
+
+
 def parse_highlights(text: str) -> dict:
     """Extract the JSON object from a model reply, tolerant of common slop.
 
@@ -71,7 +108,14 @@ def parse_highlights(text: str) -> dict:
     raw = re.sub(  # MM:SS -> seconds
         r":\s*(\d+):(\d\d)", lambda g: f": {int(g[1]) * 60 + int(g[2])}", raw
     )
-    return json.loads(raw)
+    data = json.loads(raw)
+    if not isinstance(data, dict):
+        raise ValueError(f"reply JSON is not an object: {text[:120]!r}")
+    # One cleanup for every transcript path: single shot, candidates and ranking.
+    for key in ("highlights", "candidates"):
+        if key in data:
+            data[key] = _clean_items(data[key])
+    return data
 
 
 REPLY_SNIPPET_CHARS = 300

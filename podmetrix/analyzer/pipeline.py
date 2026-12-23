@@ -13,6 +13,9 @@ from podmetrix.analyzer.progress import Reporter
 from podmetrix.analyzer.scenes import detect_scenes
 from podmetrix.analyzer.segments import Segment
 from podmetrix.analyzer.transcript import TranscriptCue, transcribe, window_for
+from podmetrix.backends.base import BackendError
+
+SCORE_ATTEMPTS = 2  # one try and one retry per scene
 
 
 def merge_bookmarks(
@@ -111,7 +114,18 @@ def analyze(
         report.check()
         frames = sample_frames(video_path, scene)
         text = window_for(cues, scene)
-        score = backend.score(frames, text, criteria)
+        score = None
+        for _ in range(SCORE_ATTEMPTS):
+            try:
+                score = backend.score(frames, text, criteria)
+                break
+            except BackendError:
+                continue
+        if score is None:
+            # One off-format reply must not throw away the other scenes.
+            report.unscored.append(scene.start)
+            report.progress("vision", (i + 1) / len(scenes))
+            continue
 
         if score >= threshold:
             title = _scene_title(text)
@@ -137,15 +151,17 @@ def _report_from_highlights(data: dict, elapsed: float) -> dict:
     }
 
 
-def _bookmarks_from_highlights(data: dict) -> list[Bookmark]:
+def _bookmarks_from_highlights(data: dict, duration: float | None = None) -> list[Bookmark]:
     bookmarks: list[Bookmark] = []
     for h in data.get("highlights", []):
+        if duration is not None and h["start"] > duration:
+            continue  # a time beyond the end of the video is a guess
         bookmarks.append(
             Bookmark(
                 time=float(h["start"]),
                 end=float(h["end"]) if h.get("end") is not None else None,
-                title=str(h.get("title", "highlight")),
-                reason=str(h.get("reason", "")),
+                title=str(h.get("title") or "highlight"),
+                reason=str(h.get("reason") or ""),
                 score=1.0,
                 kind="ai",
             )
@@ -182,7 +198,7 @@ def analyze_transcript(
         )
     else:
         data = pick_highlights(cues, backend, duration, name, criteria)
-    bookmarks = _bookmarks_from_highlights(data)
+    bookmarks = _bookmarks_from_highlights(data, duration)
     for bm in bookmarks:
         report.moment(bm)
     report.phase_done("score")

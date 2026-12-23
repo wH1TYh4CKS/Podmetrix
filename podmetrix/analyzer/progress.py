@@ -30,6 +30,7 @@ class Reporter:
         self._on_phase_done = on_phase_done
         self._on_moment = on_moment
         self._is_cancelled = is_cancelled
+        self.unscored: list[float] = []  # start of each scene the model never scored
 
     def progress(self, phase: str, fraction: float) -> None:
         """Report *fraction* (0..1) of work done inside *phase*."""

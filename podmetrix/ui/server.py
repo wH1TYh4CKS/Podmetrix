@@ -218,6 +218,8 @@ def start_analyze(payload: dict):
                     video, backend, threshold, criteria, reporter
                 )
                 job.report = {"timing": {"vision": secs}}
+                if reporter.unscored:
+                    job.report["unscored_scenes"] = reporter.unscored
             else:
                 job.bookmarks, job.report = run_both(
                     video, backend, threshold, criteria, asr, reporter
