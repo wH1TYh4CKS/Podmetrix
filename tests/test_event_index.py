@@ -113,3 +113,23 @@ def test_slice_filtering_keeps_original_tile_numbers():
 
     tiles = [(t * 90.0, t * 90.0 + 90.0) for t in range(20)]
     assert [i for i, _ in tiles_in_slices(tiles, (Slice(900.0, 1000.0),))] == [10, 11]
+
+
+def test_a_silent_ending_is_indexed_to_the_last_second(monkeypatch):
+    """The last cue ends at 600 s but the file runs to 700 s: the last 100 s still count."""
+    from benchmark import event_index
+    from podmetrix.analyzer.transcript import TranscriptCue
+
+    cues = [TranscriptCue(start=0.0, end=600.0, text="talking")]
+    monkeypatch.setattr(event_index, "media_duration", lambda path: 700.0)
+    assert event_index.vod_duration("vod.mp4", cues) == 700.0
+    assert event_index.tile_bounds(700.0, 90.0)[-1][1] == 700.0
+
+
+def test_duration_falls_back_to_the_last_cue_when_probing_fails(monkeypatch):
+    from benchmark import event_index
+    from podmetrix.analyzer.transcript import TranscriptCue
+
+    monkeypatch.setattr(event_index, "media_duration", lambda path: None)
+    cues = [TranscriptCue(start=0.0, end=60.0, text="hi")]
+    assert event_index.vod_duration("vod.mp4", cues) == 60.0

@@ -1,0 +1,70 @@
+{
+  "about": "Recall of the event index against 114 hand-marked events in one 10-minute slice (20:00-30:00 of one gameplay recording). Copied by hand from the author's run logs, which are not in this repo because they hold transcript excerpts of third-party video. No transcript text is in this file.",
+  "truth": {
+    "marked_events": 114,
+    "slice_minutes": 10
+  },
+  "judge": {
+    "kind": "language model",
+    "hand_checked": false,
+    "note": "Judge rulings have not been checked by hand; no judge error rate exists yet."
+  },
+  "not_recorded": [
+    "model name",
+    "GPU",
+    "contradicted-claim counts per run"
+  ],
+  "runs": [
+    {
+      "frames_per_90s": 3,
+      "events_allowed_per_90s": 6,
+      "recall_percent": 42.1,
+      "events_found": 48
+    },
+    {
+      "frames_per_90s": 12,
+      "events_allowed_per_90s": 6,
+      "recall_percent": 48.2,
+      "events_found": 55
+    },
+    {
+      "frames_per_90s": 3,
+      "events_allowed_per_90s": 12,
+      "recall_percent": 63.2,
+      "events_found": 72
+    },
+    {
+      "frames_per_90s": 12,
+      "events_allowed_per_90s": 12,
+      "recall_percent": 66.7,
+      "events_found": 76
+    },
+    {
+      "frames_per_90s": 12,
+      "events_allowed_per_90s": 20,
+      "recall_percent": 71.9,
+      "events_found": 82
+    },
+    {
+      "frames_per_90s": 12,
+      "events_allowed_per_90s": 30,
+      "recall_percent": 74.6,
+      "events_found": 85
+    },
+    {
+      "frames_per_90s": 24,
+      "events_allowed_per_90s": 20,
+      "recall_percent": 66.7,
+      "events_found": 76
+    }
+  ],
+  "first_working_version": {
+    "recall_percent": 41.2,
+    "events_found": 47,
+    "settings": "not recorded"
+  },
+  "notes": [
+    "events_found is recall_percent x 114, rounded; for the 74.6 run the log gives 85 of 114.",
+    "The 74.6 run's own log does not record its settings; 12 frames and 30 events are taken from the run name."
+  ]
+}

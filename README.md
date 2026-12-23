@@ -32,68 +32,88 @@ and scrub anyway.
 
 ## What this does instead
 
-Podmetrix is a **mapper, not a highlight-cutter.** It indexes the *whole* recording
-and never drops a stretch. Dull ones get labelled too — `"walking, nothing happens"` —
-so a gap in the index always means "nothing there", never "the model missed it".
-You still scrub; you scrub with a map.
+Podmetrix is designed as a **mapper, not a highlight-cutter.** The full index
+(`benchmark/event_index.py`) covers the whole recording in fixed 90-second stretches.
+Dull ones get labelled too, for example `"walking, nothing happens"`, so a gap in the
+index means "nothing there", not "the model missed it". You still scrub; you scrub with
+a map.
+
+**The web app is not that mapper.** It runs three highlight modes (`transcript`,
+`vision`, `both`) that pick a few moments and drop the rest. To get the full map, run
+the indexer and turn its output into markers:
+
+```bash
+python -m benchmark.event_index --vod video.mp4 --out index.jsonl \
+  --base-url http://localhost:8000/v1 --model <model> --frames 12 --max-events 30
+python -m podmetrix.mapper --index index.jsonl --out markers.fcpxml --format fcpxml
+```
 
 Output lands as markers in the software you already use: YouTube chapters, DaVinci
 Resolve EDL, Premiere CSV, Final Cut FCPXML, generic CSV, or raw JSON.
 
 ## Does it actually work?
 
-This is the part I care about, so it has a measurement harness (`benchmark/`) rather
-than a demo reel.
+There is a measurement harness (`benchmark/`) rather than a demo reel.
 
-I hand-marked a 30-minute gameplay slice — **114 events, 10 minutes of human
-attention**. That set is the only ground truth. An LLM judge then matches machine
-output against it, and reports what the machine *missed*, which is the number that
-matters for a mapper.
+I hand-marked one **10-minute slice** of a gameplay recording: **114 events**. That set
+is the only ground truth. A language model (the judge) then matches machine output
+against it and reports what the machine *missed*, which is the number that matters for a
+mapper. **Judge not yet checked by hand**, so treat every figure below as unaudited.
 
-| Configuration | Recall vs 114 human marks |
-|---|---:|
-| First working version | **41.2%** |
-| + frame budget raised, grounded prompt | **74.6%** |
+Recall against the 114 marks, by frames and events allowed per 90-second stretch
+(`benchmark/results/recall-slice1.json`):
 
-The jump was **budget, not blindness** — the model was not failing to understand the
-frames, it was not being shown enough of them. Machine pass on the same slice: **41.5
-seconds** against the human's 10 minutes.
+| Frames | Events allowed | Recall |
+|---:|---:|---:|
+| 3 | 6 | 42.1% |
+| 12 | 6 | 48.2% |
+| 3 | 12 | 63.2% |
+| 12 | 12 | 66.7% |
+| 12 | 20 | 71.9% |
+| 12 | 30 | **74.6%** |
+| 24 | 20 | 66.7% |
 
-**Honest limits.** Recall is measured on one slice of one video; two further slices
-are marked but not yet audited. A later multimodal run scored higher still but
-contradicted itself several times more often, which for an index is a worse failure
-than a miss — so it did not ship. A prompt-variant sweep across four videos
-(`prompt_headroom`) came back **statistically insignificant across every arm**: the
-prompt was not where the remaining headroom lived. Negative results are kept in the
-harness because they are the reason the design is what it is.
+Most of the gain came from **letting the model write more events** (6 to 30 per
+stretch), not from showing it more frames: four times the frames added about 6 points,
+twice the event limit added about 21, and 24 frames did worse than 12. The model name is
+not recorded in this repo.
 
-### Reproducing the recall numbers
+**Honest limits.** Recall is measured on one 10-minute slice of one video; no other
+slice is hand-marked. The benchmark defaults (`benchmark/event_index.py`) are not the
+74.6% setting; pass `--frames 12 --max-events 30` to use it. A later multimodal run scored
+higher but contradicted itself more often, which for an index is a worse failure than a
+miss, so it did not ship. A prompt-variant test (`prompt_headroom`) used transcripts
+only and measured ranking, not recall: no effect was significant, but its known-worse
+control did not come out worse, so that test does not show what the prompt does to
+recall. Negative results stay in the harness because they are the reason the design is
+what it is.
 
-The 41.2% and 74.6% figures come from the harness in `benchmark/`, against my 114 hand marks. The marks, the VOD and the run artifacts are not in this repo (the artifacts contain transcript excerpts from third-party videos), so to reproduce the method you supply your own video and truth file:
+### Reproducing the recall method
 
-1. Mark a truth set by hand with `benchmark/mark_app.html` + `benchmark/mark_server.py`, or bootstrap one from an edited timeline with `benchmark/derive_truth_from_edit.py`.
-2. Serve a vision model behind an OpenAI-compatible endpoint (for example `llmw use <model>`).
-3. Score one configuration:
+The marks, the recording and the run artifacts are not in this repo (the artifacts hold
+transcript excerpts from third-party videos), so to reproduce the method you supply your
+own video:
 
-```bash
-python -m benchmark.run_benchmark \
-  --ground-truth truth.json \
-  --model <model> \
-  --base-url http://localhost:8000/v1 \
-  --output result.json
-```
+1. Mark a truth set by hand with `python -m benchmark.mark_server --video slice.mp4
+   --slice 20:00-30:00 --marks marks.txt`, or bootstrap one from an edited timeline with
+   `benchmark/derive_truth_from_edit.py`.
+2. Serve a vision model behind an OpenAI-compatible endpoint (vLLM, llama.cpp, Ollama).
+3. Build the index on the marked slice: `python -m benchmark.event_index --vod video.mp4
+   --marks marks.txt --out index.jsonl --frames 12 --max-events 30 --base-url <url>
+   --model <model>`.
+4. Score it: `python -m benchmark.verify_index --marks marks.txt --index index.jsonl
+   --vod video.mp4 --out rulings.jsonl --audit 20 --audit-out audit.txt --base-url <url>
+   --model <model>`, then fill in the audit sheet by hand before quoting any number.
 
-4. The frame-budget ablation, where the jump from 41.2% to 74.6% came from, is `python -m benchmark.frame_density frames`, then `run`, then `score`. Pass `--vod` and `--truth` for your own files.
-
-Recall depends on your truth set, so expect different absolute numbers; the claim is the direction (more frames shown per stretch, higher recall), measured on one slice.
+Absolute numbers depend on your truth set; the result to expect is the direction (a
+larger event limit raises recall), measured on one slice.
 
 ## How it works
 
 ```
 video ─┬─ ffprobe ──────────── duration
        ├─ faster-whisper ───── transcript (VAD, repeat-loop removal)
-       ├─ PySceneDetect ────── scene cuts
-       └─ ffmpeg RMS ───────── per-second audio energy
+       └─ PySceneDetect ────── scene cuts (web app)
                     │
                     ├── candidate spans ── keyframe JPEGs ──┐
                     │                                       ▼
@@ -102,19 +122,22 @@ video ─┬─ ffprobe ──────────── duration
                                       score → merge (15s gap) → export writers
 ```
 
-Three modes: `transcript` (fast, audio only), `vision` (frames), `both`.
+The web app has three modes: `transcript` (fast, audio only), `vision` (frames), `both`.
+The full index (`benchmark/event_index.py`) is separate: fixed 90-second stretches, no
+scene cuts.
 
 **Decisions worth defending:**
 
 - **Bring your own model.** Podmetrix ships no weights and operates no server. It
   speaks the OpenAI-compatible API, so vLLM, llama.cpp and Ollama all work. That
   keeps footage on the user's machine and keeps inference cost off my books.
-- **No egress, enforced by a test.** `tests/test_no_egress.py` scans the source for
-  hardcoded hosts and fails the build if one appears that is not on an allowlist. The
-  privacy claim in [`SECURITY.md`](SECURITY.md) is therefore checkable, not a promise.
-- **Cheap signals before expensive ones.** Scene cuts and audio RMS come from one
-  ffmpeg pass each and narrow where the vision model has to look. The frame budget is
-  the dominant cost, so it is the dominant knob.
+- **Few outside hosts, listed.** Apart from the model endpoint you choose, the only
+  network access is the one-time Whisper download from Hugging Face
+  ([`SECURITY.md`](SECURITY.md)). `tests/test_no_egress.py` scans `.py` files for
+  hardcoded `http(s)://` hosts outside an allowlist; it does not watch library traffic,
+  so it is a guard against hardcoded hosts, not proof of no egress.
+- **The event limit is the dominant knob.** In the measured grid it moved recall far
+  more than the frame count (table above).
 - **Secrets never touch disk.** The cloud API key lives in the OS keychain on desktop
   and in an environment variable in a container ([`podmetrix/config.py`](podmetrix/config.py)) —
   never in a file, never in localStorage.

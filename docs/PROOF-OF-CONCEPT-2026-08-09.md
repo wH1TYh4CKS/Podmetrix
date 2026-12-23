@@ -382,3 +382,11 @@ until step 2 below.
 ~/.venv/bin/python -m benchmark.taste_probe --api-key "$(llmw token show)"
 ~/.venv/bin/python -m benchmark.rescore_pool
 ```
+
+---
+
+**Note, 2026-12-24.** The four-video prompt test ran on transcripts only (no frames) and
+scored ranking lift, not recall. Its known-worse control (the rubric prompt) did not come
+out worse than the baseline, so the harness's own rule says that test's other numbers
+cannot be trusted. The rubric result in the table above did not repeat across the four
+videos.

@@ -48,6 +48,7 @@ from benchmark.full_flow import (
 from benchmark.judges import LOCAL_KINDS, build_judge
 from benchmark.video_context import brief as context_brief
 from podmetrix.analyzer.highlights import parse_highlights
+from podmetrix.analyzer.media import media_duration
 from podmetrix.analyzer.profiles import get_profile
 
 MAX_EVENTS = 6
@@ -234,6 +235,18 @@ def tiles_in_slices(tiles, slices) -> list[tuple[int, tuple[float, float]]]:
     ]
 
 
+def vod_duration(vod: str, cues) -> float:
+    """File length from ffprobe; the last cue's end only if probing fails.
+
+    A recording that ends in silence has no cue there, and indexing only up to
+    the last cue would leave that ending off the map.
+    """
+    probed = media_duration(vod)
+    if probed:
+        return probed
+    return max((c.end for c in cues), default=0.0)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--vod", required=True)
@@ -267,7 +280,7 @@ def main() -> None:
     profile = get_profile(args.profile)
     context = json.loads(Path(args.context).read_text()) if args.context else None
     cues = cues_for(args.vod, **asr_options(args))
-    duration = max(c.end for c in cues)
+    duration = vod_duration(args.vod, cues)
     numbered = list(enumerate(tile_bounds(duration, args.tile)))
     if args.marks:
         from benchmark.marks import load_marks

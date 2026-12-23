@@ -7,7 +7,7 @@ is, because *how* the thing was measured is the interesting part.
 ## The ground truth problem
 
 There is no public dataset of "moments a creator would bookmark in their own
-gameplay". So the truth set is hand-made: I watched a 30-minute slice and marked
+gameplay". So the truth set is hand-made: I watched a 10-minute slice and marked
 every event, producing **114 marks in ~10 minutes** of human attention
 (`mark_app.html` + `mark_server.py` are the marking tool).
 
@@ -31,9 +31,9 @@ need its own vocabulary fix.
 |---|---|
 | `mark_app.html`, `mark_server.py`, `mark_*.py` | the hand-marking tool and its writers |
 | `judges.py` | LLM judge, multi-provider; **keys are read from the environment only, never argv** |
-| `event_index.py`, `verify_index.py` | build an index over a VOD, then check it against truth |
+| `event_index.py`, `verify_index.py` | build an index over a VOD, then check it against truth; the recall gain came mostly from the event limit (`results/recall-slice1.json`) |
 | `run_benchmark.py`, `harness.py`, `metrics.py` | the scoring loop |
-| `frame_density.py`, `frame_detail.py` | frame-budget and resolution ablations — this is where the recall jump came from |
+| `frame_density.py`, `frame_detail.py` | frame-budget and resolution ablations; they score ranking lift, not recall, and `frame_detail.py` finds 0 to 12 frames moves its headline by less than its own noise |
 | `prompt_headroom.py`, `gepa_window.py` | prompt-variant sweeps (result: not significant) |
 | `weighted_coverage.py`, `pooled_score.py`, `sweep_threshold.py` | coverage scoring and threshold sweeps |
 | `taste_probe*.py`, `pair_screen.py` | editorial-taste probes (v2 work, deliberately parked) |

@@ -38,3 +38,17 @@ def test_missing_whisper_names_the_import_error(monkeypatch, capsys):
     assert transcribe("tests/fixtures/sample.mp4") == []
     err = capsys.readouterr().err
     assert "cannot import faster_whisper" in err
+
+
+def test_every_recall_figure_in_the_readme_is_in_the_results_file():
+    import json
+
+    readme = (ROOT / "README.md").read_text()
+    section = readme.split("## Does it actually work?")[1].split("## How it works")[0]
+    results = (ROOT / "benchmark" / "results" / "recall-slice1.json").read_text()
+    figures = set(re.findall(r"\d+\.\d%", section))
+    assert figures, "the results section quotes no recall figure"
+    for figure in figures:
+        assert figure.rstrip("%") in results, f"{figure} is not in the results file"
+    assert json.loads(results)["judge"]["hand_checked"] is False
+    assert "not yet checked by hand" in section

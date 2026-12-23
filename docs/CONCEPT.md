@@ -368,7 +368,7 @@ death via the respawn screen. Hand-marks settle this; nothing else can.
 **Frames are undersampled.** Three frames per 90-second tile is one image per
 30 seconds of video. That is the cheapest untried lever on the vision arm.
 
-**Recall is entirely unmeasured.** Nothing above says anything about events the
+**Recall was unmeasured when this was written (2026-08); since then it has been measured on one 10-minute slice, see README.md and `benchmark/results/recall-slice1.json`.** The original note: Nothing above says anything about events the
 index stayed silent on — which under the v1 failure order is now the *worst*
 failure, not the second.
 
