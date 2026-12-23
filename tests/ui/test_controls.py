@@ -63,3 +63,29 @@ def test_threshold_zero_keeps_every_scene_and_one_keeps_only_perfect_scores():
 def test_slider_is_disabled_in_transcript_mode():
     js = (WEB / "app.js").read_text()
     assert re.search(r'\$\("threshold"\)\.disabled\s*=\s*m\s*===\s*"transcript"', js)
+
+
+def test_page_has_an_inline_icon_so_the_browser_asks_for_no_favicon():
+    html = (WEB / "index.html").read_text()
+    assert re.search(r'<link rel="icon" href="data:', html)
+
+
+def test_both_mode_slider_label_says_it_acts_on_the_vision_half_only():
+    html = (WEB / "index.html").read_text()
+    js = (WEB / "app.js").read_text()
+    assert 'id="thnote"' in html
+    assert "vision half only" in html
+    assert re.search(r'\$\("thnote"\)\.hidden\s*=\s*m\s*!==\s*"both"', js)
+
+
+def test_every_export_format_downloads_with_its_own_file_ending():
+    from podmetrix.export import EXPORTERS
+
+    html = (WEB / "index.html").read_text()
+    js = (WEB / "app.js").read_text()
+    assert re.search(r'<button id="download"[^>]*>Download</button>', html)
+    ext = dict(re.findall(r'(\w+):\s*"(\.\w+)"', re.search(r"const EXT = \{(.*?)\};", js, re.S).group(1)))
+    assert set(ext) == set(EXPORTERS)
+    assert ext["fcpxml"] == ".fcpxml" and ext["edl"] == ".edl" and ext["json"] == ".json"
+    assert ext["csv"] == ".csv" and ext["youtube"] == ".txt"
+    assert "new Blob(" in js and "/export/" in js

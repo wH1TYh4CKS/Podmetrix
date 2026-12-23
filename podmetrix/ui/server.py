@@ -82,6 +82,8 @@ def enable_demo() -> str:
     job.created_at = float("inf")  # never purged as stale
     job.video_path = str(DEMO_DIR / "sample.mp4")
     job.bookmarks = bookmarks_from_index(load_index(DEMO_DIR / "index.jsonl"))
+    for mark in job.bookmarks:
+        mark.kind = "sample"  # hand-written, so the page must not call it detected
     job.report = {"video_title": "Demo sample", "description": DEMO_NOTE}
     JOBS[job.id] = job
     app.state.demo_job_id = job.id

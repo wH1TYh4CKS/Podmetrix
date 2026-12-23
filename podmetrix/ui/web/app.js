@@ -31,6 +31,7 @@ function setMode(m) {
   });
   // Transcript mode never reads the sensitivity threshold.
   $("threshold").disabled = m === "transcript";
+  $("thnote").hidden = m !== "both";
 }
 document.querySelectorAll("#mode-seg button").forEach((btn) => {
   btn.onclick = () => setMode(btn.dataset.mode);
@@ -358,11 +359,12 @@ function renderInsights() {
     const cls = b.kind === "manual" ? "manual" : confClass(b.score);
     row.className = "insight " + cls;
     const pct = Math.round(b.score * 100);
+    const sample = b.kind === "sample";
     row.innerHTML =
-      `<div class="score-ring" style="--pct:${pct}"><div class="score-inner">${pct}</div></div>` +
+      (sample ? "" : `<div class="score-ring" style="--pct:${pct}"><div class="score-inner">${pct}</div></div>`) +
       `<span class="in-time">${mmss(b.time)}</span>` +
       `<div class="in-body"><div class="in-title">${esc(b.title)}</div>` +
-      `<div class="in-desc">${b.kind === "manual" ? "Manually marked" : b.reason ? esc(b.reason) : "AI-detected key moment"}</div></div>` +
+      `<div class="in-desc">${b.kind === "manual" ? "Manually marked" : sample ? "Hand-written sample marker" : b.reason ? esc(b.reason) : "AI-detected key moment"}</div></div>` +
       (b.kind === "manual" ? `<span class="in-badge manual-tag">MANUAL</span>` : "") +
       `<span class="chev">›</span>`;
     row.onclick = () => { seek(b.time); showInsight(b); };
@@ -371,12 +373,12 @@ function renderInsights() {
 }
 
 function renderSummary(span) {
-  const ai = lastBms.filter((b) => b.kind !== "manual");
-  const manual = lastBms.length - ai.length;
+  const ai = lastBms.filter((b) => b.kind !== "manual" && b.kind !== "sample");
+  const manual = lastBms.filter((b) => b.kind === "manual").length;
   const avg = ai.length ? ai.reduce((a, b) => a + b.score, 0) / ai.length : 0;
   $("s-moments").textContent = lastBms.length;
   $("s-manual").textContent = manual;
-  $("s-conf").textContent = ai.length ? Math.round(avg * 100) + "%" : "0%";
+  $("s-conf").textContent = ai.length ? Math.round(avg * 100) + "%" : lastBms.length ? "—" : "0%";
   $("s-dur").textContent = mmss(span);
 }
 
@@ -418,6 +420,8 @@ function setExportLocked(locked) {
   document.querySelectorAll("#export-grid .exp-btn").forEach((b) => (b.disabled = locked));
   $("export-lock-note").hidden = !locked;
 }
+let exportFmt = null;
+const EXT = { youtube: ".txt", csv: ".csv", edl: ".edl", fcpxml: ".fcpxml", premiere: ".csv", json: ".json" };
 async function doExport(fmt, btn) {
   document.querySelectorAll("#export-grid .exp-btn").forEach((b) => b.classList.toggle("active", b === btn));
   const r = await fetch(`/export/${jobId}?fmt=${fmt}`, { method: "POST" });
@@ -425,11 +429,23 @@ async function doExport(fmt, btn) {
   $("export-out").textContent = text;
   $("export-out").hidden = false;
   $("copy").hidden = false;
+  $("download").hidden = false;
+  exportFmt = fmt;
 }
 document.querySelectorAll("#export-grid .exp-btn").forEach((btn) => {
   btn.onclick = () => doExport(btn.dataset.fmt, btn);
 });
 $("copy").onclick = () => navigator.clipboard?.writeText($("export-out").textContent);
+$("download").onclick = () => {
+  const blob = new Blob([$("export-out").textContent], { type: "text/plain" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "podmetrix-" + exportFmt + (EXT[exportFmt] || ".txt");
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
 
 /* ---- full report modal ---- */
 $("view-report").onclick = () => {
@@ -501,10 +517,12 @@ function showState(s) {
 /* ---- insight card: real confidence + the criteria the profile hunted ---- */
 function showInsight(b) {
   $("ic-title").textContent = b.title || "Key moment";
+  $("ic-conf").parentElement.hidden = b.kind === "sample";
   $("ic-conf").textContent = Math.round((b.score || 0) * 100) + "%";
   const crit = (profiles[activeProf]?.criteria || "").trim();
   $("ic-reason").textContent = b.kind === "manual"
     ? "Manually marked."
+    : b.kind === "sample" ? "Hand-written sample marker. No model ran."
     : b.reason ? b.reason : crit ? "Matched: " + crit : "Detected by AI scoring.";
   $("insight-card").hidden = false;
 }

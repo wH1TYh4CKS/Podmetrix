@@ -37,3 +37,9 @@ def test_demo_serves_its_clip_and_exports(demo_client):
     assert client.get(f"/media/{job_id}").status_code == 200
     out = client.post(f"/export/{job_id}", params={"fmt": "youtube"})
     assert out.status_code == 200 and "0:00" in out.text
+
+
+def test_demo_markers_are_labelled_as_a_hand_written_sample_not_as_detected(demo_client):
+    client, job_id = demo_client
+    marks = client.get(f"/bookmarks/{job_id}").json()
+    assert marks and all(m["kind"] == "sample" for m in marks)

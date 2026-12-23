@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Podmetrix</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%236366f1'/%3E%3Cpath d='M4 8h8M8 4v8' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
@@ -167,6 +168,7 @@
       <div class="field-head"><label style="text-transform:none;letter-spacing:0;font:inherit;">Sensitivity</label><span id="thval">0.50</span></div>
       <input type="range" id="threshold" min="0" max="1" step="0.05" value="0.5">
       <div class="range-labels"><span>Everything</span><span>Strongest</span></div>
+      <div class="range-labels" id="thnote" hidden><span>In "both" mode this acts on the vision half only.</span></div>
     </div>
     <details id="advanced">
       <summary>Custom criteria</summary>
@@ -189,6 +191,7 @@
     <div class="lock-note" id="export-lock-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Unlocks after analysis</div>
     <pre id="export-out" hidden></pre>
     <button id="copy" class="btn ghost block" hidden>Copy</button>
+    <button id="download" class="btn ghost block" hidden>Download</button>
   </div>
 
   <div class="rail-block">

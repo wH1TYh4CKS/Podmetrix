@@ -7,7 +7,7 @@ class Bookmark(BaseModel):
     time: float
     title: str
     score: float
-    kind: str = "ai"  # "ai" (detected) | "manual" (user-added marker)
+    kind: str = "ai"  # "ai" (detected) | "manual" (user-added) | "sample" (demo, hand-written)
     end: float | None = None  # highlight end (transcript engine); None = point marker
     reason: str = ""  # why this moment matters (transcript engine)
 
