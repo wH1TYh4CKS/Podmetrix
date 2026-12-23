@@ -74,15 +74,15 @@ Recall against the 114 marks, by frames and events allowed per 90-second stretch
 | 24 | 20 | 66.7% |
 
 Most of the gain came from **letting the model write more events** (6 to 30 per
-stretch), not from showing it more frames: four times the frames added about 6 points,
-twice the event limit added about 21, and 24 frames did worse than 12. The model name is
+stretch), not from showing it more frames: four times the frames added 3.5 to 6 points,
+twice the event limit added 18.5 to 21, and 24 frames did worse than 12. The model name is
 not recorded in this repo.
 
 **Honest limits.** Recall is measured on one 10-minute slice of one video; no other
 slice is hand-marked. The benchmark defaults (`benchmark/event_index.py`) are not the
-74.6% setting; pass `--frames 12 --max-events 30` to use it. A later multimodal run scored
-higher but contradicted itself more often, which for an index is a worse failure than a
-miss, so it did not ship. A prompt-variant test (`prompt_headroom`) used transcripts
+74.6% setting; pass `--frames 12 --max-events 30` to use it. A later multimodal run
+contradicted 28 of its 109 claims (25.7%), against 0.9 to 4.5% in the runs of the table.
+For an index that is a worse failure than a miss, so it did not ship. A prompt-variant test (`prompt_headroom`) used transcripts
 only and measured ranking, not recall: no effect was significant, but its known-worse
 control did not come out worse, so that test does not show what the prompt does to
 recall. Negative results stay in the harness because they are the reason the design is

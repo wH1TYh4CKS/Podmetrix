@@ -58,6 +58,12 @@
       "events_found": 76
     }
   ],
+  "multimodal_run": {
+    "claims": 109,
+    "contradicted": 28,
+    "contradicted_percent": 25.7,
+    "contradicted_percent_in_the_seven_runs": "0.9 to 4.5"
+  },
   "first_working_version": {
     "recall_percent": 41.2,
     "events_found": 47,
@@ -65,6 +71,6 @@
   },
   "notes": [
     "events_found is recall_percent x 114, rounded; for the 74.6 run the log gives 85 of 114.",
-    "The 74.6 run's own log does not record its settings; 12 frames and 30 events are taken from the run name."
+    "The 74.6 run's log records its settings: frames=12, budget=30 events, width=448. The run log shows profile gaming, context off, and seven stretches of 90 s from 19:30 to 30:00 (630 s). The other six runs used the same width, profile, context and stretches."
   ]
 }
