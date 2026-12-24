@@ -71,6 +71,6 @@
   },
   "notes": [
     "events_found is recall_percent x 114, rounded; for the 74.6 run the log gives 85 of 114.",
-    "The 74.6 run's log records its settings: frames=12, budget=30 events, width=448. The run log shows profile gaming, context off, and seven stretches of 90 s from 19:30 to 30:00 (630 s). The other six runs used the same width, profile, context and stretches."
+    "The 74.6 run's log records its settings: frames=12, budget=30 events, width=448. The run logs show profile gaming, context off, and seven stretches of 90 s from 19:30 to 30:00 (630 s). The other six runs used the same width, profile, context and stretches."
   ]
 }
