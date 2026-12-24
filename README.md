@@ -78,6 +78,9 @@ stretch), not from showing it more frames: four times the frames added 3.5 to 6 
 twice the event limit added 18.5 to 21, and 24 frames did worse than 12. The model name is
 not recorded in this repo.
 
+The runs start at 19:30, not 20:00, because the video is cut into 90-second stretches from 0:00
+and the stretch holding 20:00 begins at 19:30 (`tiles_in_slices` in `benchmark/event_index.py`).
+
 **Honest limits.** Recall is measured on one 10-minute slice of one video; no other
 slice is hand-marked. The benchmark defaults (`benchmark/event_index.py`) are not the
 74.6% setting; pass `--frames 12 --max-events 30` to use it. A later multimodal run
