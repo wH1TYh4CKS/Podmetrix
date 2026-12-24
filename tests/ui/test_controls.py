@@ -89,3 +89,43 @@ def test_every_export_format_downloads_with_its_own_file_ending():
     assert ext["fcpxml"] == ".fcpxml" and ext["edl"] == ".edl" and ext["json"] == ".json"
     assert ext["csv"] == ".csv" and ext["youtube"] == ".txt"
     assert "new Blob(" in js and "/export/" in js
+
+
+# The page code cannot run in the suite (no browser). Each test below pins the one
+# expression in app.js that decides the thing, so changing or removing it fails here.
+def _js():
+    return (WEB / "app.js").read_text()
+
+
+def test_premiere_markers_download_as_csv_and_the_other_endings_are_pinned():
+    ext = dict(re.findall(r'(\w+):\s*"(\.\w+)"', re.search(r"const EXT = \{(.*?)\};", _js(), re.S).group(1)))
+    assert ext == {"youtube": ".txt", "csv": ".csv", "edl": ".edl", "fcpxml": ".fcpxml",
+                   "premiere": ".csv", "json": ".json"}
+
+
+def test_the_download_button_saves_the_shown_export_under_its_own_name():
+    handler = re.search(r'\$\("download"\)\.onclick\s*=\s*\(\)\s*=>\s*\{(.*?)\n\};', _js(), re.S)
+    assert handler, "the download button has no click handler"
+    body = handler.group(1)
+    assert 'new Blob([$("export-out").textContent]' in body
+    assert 'a.download = "podmetrix-" + exportFmt + (EXT[exportFmt]' in body
+    assert "a.click()" in body
+
+
+def test_a_sample_marker_row_says_hand_written_sample_marker():
+    assert re.search(r'sample\s*\?\s*"Hand-written sample marker"\s*:', _js())
+    assert re.search(r'b\.kind === "sample" \? "Hand-written sample marker\. No model ran\."', _js())
+
+
+def test_a_sample_marker_row_has_no_score_ring_and_the_others_do():
+    assert re.search(r'\(sample \? "" : `<div class="score-ring" style="--pct:\$\{pct\}">', _js())
+
+
+def test_average_confidence_is_a_dash_when_only_sample_or_manual_markers_exist():
+    expr = re.search(r'\$\("s-conf"\)\.textContent = (.*?);\n', _js()).group(1)
+    assert expr == 'ai.length ? Math.round(avg * 100) + "%" : lastBms.length ? "—" : "0%"'
+    assert re.search(r'const ai = lastBms\.filter\(\(b\) => b\.kind !== "manual" && b\.kind !== "sample"\)', _js())
+
+
+def test_the_insight_card_hides_confidence_for_a_sample_marker():
+    assert '$("ic-conf").parentElement.hidden = b.kind === "sample";' in _js()
