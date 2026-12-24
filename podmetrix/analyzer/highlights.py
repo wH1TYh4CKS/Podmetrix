@@ -19,6 +19,7 @@ from podmetrix.analyzer.transcript import TranscriptCue
 
 WINDOW_CHARS = int(os.environ.get("PODMETRIX_WINDOW_CHARS", "40000"))
 SINGLE_SHOT_MAX_CHARS = 60_000
+MAX_SECONDS = 100 * 3600  # a longer time is not a time in a recording
 
 
 def build_highlight_prompt(
@@ -62,7 +63,8 @@ TRANSCRIPT:
 def parse_seconds(value) -> float | None:
     """A model's time value as seconds: 90, "90", "12:30" or "1:02:03".
 
-    None if unusable: not a time, more than three colon parts, or not a finite number.
+    None if unusable: not a time, more than three colon parts, not a finite number,
+    or more than 100 hours (not a time in a recording).
     """
     if isinstance(value, bool):
         return None
@@ -84,7 +86,7 @@ def parse_seconds(value) -> float | None:
             return None
     else:
         return None
-    return seconds if math.isfinite(seconds) else None
+    return seconds if math.isfinite(seconds) and abs(seconds) <= MAX_SECONDS else None
 
 
 _BARE_CLOCK = re.compile(r"(:\s*)(\d+(?::\d+)+)(?=\s*[,}\]])")

@@ -93,3 +93,20 @@ def test_colon_times_are_read_the_same_with_and_without_quotes(quote):
     assert one("12:30") == 750.0
     assert one("1:02:03") == 3723.0
     assert one("1:2:3:4") is None
+
+
+@pytest.mark.parametrize("fmt", ["youtube", "csv", "edl", "premiere", "json", "fcpxml"])
+@pytest.mark.parametrize("huge", ["1e308", '"1e308"', "400000", '"111:00:00"'])
+def test_an_absurd_start_is_dropped_and_no_export_fails(huge, fmt):
+    from podmetrix.export import EXPORTERS
+
+    text = '{"highlights": [{"start": %s, "title": "x"}, {"start": 5, "title": "ok"}]}' % huge
+    bms = _bookmarks_from_highlights(parse_highlights(text), None)
+    assert [b.time for b in bms] == [5.0]
+    assert EXPORTERS[fmt](bms)
+
+
+def test_a_time_up_to_one_hundred_hours_is_kept():
+    assert parse_seconds(360000) == 360000.0
+    assert parse_seconds(360001) is None
+    assert parse_seconds("100:00:00") == 360000.0
