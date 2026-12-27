@@ -195,7 +195,7 @@ def test_an_audio_only_file_is_refused_and_creates_no_job(tmp_path):
     audio = tmp_path / "tone.mp4"
     made = subprocess.run(
         ["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "sine=duration=1", "-c:a", "aac", str(audio)],
-        capture_output=True,
+        capture_output=True, check=False,
     )
     assert made.returncode == 0, made.stderr
     r = client.post("/analyze", json={
@@ -231,3 +231,30 @@ def test_scenes_the_model_never_scored_reach_the_job_report(monkeypatch):
         time.sleep(0.1)
     assert JOBS[jid].status == "done"
     assert JOBS[jid].report["unscored_scenes"] == [0.0]
+
+
+@pytest.mark.parametrize("threshold", ["abc", None, [], "nan", "inf"])
+def test_analyze_rejects_bad_threshold(threshold):
+    r = client.post("/analyze", json={
+        "video_path": "tests/fixtures/sample.mp4",
+        "backend": {"kind": "mock", "scores": [0.9]},
+        "threshold": threshold,
+        "mode": "vision",
+    })
+    assert r.status_code == 400
+    assert "threshold" in r.json()["detail"]
+
+
+@pytest.mark.parametrize("row", [
+    {"time": "abc", "title": "x", "score": 0.5},
+    {"title": "no time", "score": 0.5},
+    {"time": 1.0, "title": "x", "score": "nan"},
+    {"time": "inf", "title": "x", "score": 0.5},
+    {"time": 1.0, "title": "x", "score": 0.5, "end": "nan"},
+])
+def test_set_bookmarks_rejects_bad_row(row):
+    jid = _run_job()
+    before = client.get(f"/bookmarks/{jid}").json()
+    r = client.post(f"/bookmarks/{jid}", json=[row])
+    assert r.status_code == 400
+    assert client.get(f"/bookmarks/{jid}").json() == before

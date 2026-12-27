@@ -84,7 +84,7 @@ def test_every_export_format_downloads_with_its_own_file_ending():
     html = (WEB / "index.html").read_text()
     js = (WEB / "app.js").read_text()
     assert re.search(r'<button id="download"[^>]*>Download</button>', html)
-    ext = dict(re.findall(r'(\w+):\s*"(\.\w+)"', re.search(r"const EXT = \{(.*?)\};", js, re.S).group(1)))
+    ext = dict(re.findall(r'(\w+):\s*"(\.\w+)"', re.search(r"const EXT = \{(.*?)\};", js, re.DOTALL).group(1)))
     assert set(ext) == set(EXPORTERS)
     assert ext["fcpxml"] == ".fcpxml" and ext["edl"] == ".edl" and ext["json"] == ".json"
     assert ext["csv"] == ".csv" and ext["youtube"] == ".txt"
@@ -98,13 +98,13 @@ def _js():
 
 
 def test_premiere_markers_download_as_csv_and_the_other_endings_are_pinned():
-    ext = dict(re.findall(r'(\w+):\s*"(\.\w+)"', re.search(r"const EXT = \{(.*?)\};", _js(), re.S).group(1)))
+    ext = dict(re.findall(r'(\w+):\s*"(\.\w+)"', re.search(r"const EXT = \{(.*?)\};", _js(), re.DOTALL).group(1)))
     assert ext == {"youtube": ".txt", "csv": ".csv", "edl": ".edl", "fcpxml": ".fcpxml",
                    "premiere": ".csv", "json": ".json"}
 
 
 def test_the_download_button_saves_the_shown_export_under_its_own_name():
-    handler = re.search(r'\$\("download"\)\.onclick\s*=\s*\(\)\s*=>\s*\{(.*?)\n\};', _js(), re.S)
+    handler = re.search(r'\$\("download"\)\.onclick\s*=\s*\(\)\s*=>\s*\{(.*?)\n\};', _js(), re.DOTALL)
     assert handler, "the download button has no click handler"
     body = handler.group(1)
     assert 'new Blob([$("export-out").textContent]' in body

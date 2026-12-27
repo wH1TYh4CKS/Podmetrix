@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import math
 import os
 import pathlib
 import threading
@@ -240,7 +241,12 @@ def start_analyze(payload: dict):
     if not video:
         raise HTTPException(400, "video_path required")
     video = str(checked_video(video))
-    threshold = float(payload.get("threshold", 0.5))
+    try:
+        threshold = float(payload.get("threshold", 0.5))
+    except (TypeError, ValueError, OverflowError):
+        raise HTTPException(400, "threshold must be a number")
+    if not math.isfinite(threshold):
+        raise HTTPException(400, "threshold must be a finite number")
     criteria = (payload.get("criteria") or "").strip()
     mode = payload.get("mode", "transcript")
     asr = payload.get("asr")
@@ -401,7 +407,14 @@ def get_report(job_id: str):
 @app.post("/bookmarks/{job_id}")
 def set_bookmarks(job_id: str, bookmarks: list[dict]):
     j = _job(job_id)
-    j.bookmarks = [Bookmark(**b) for b in bookmarks]
+    try:
+        rows = [Bookmark(**b) for b in bookmarks]
+    except ValueError as e:  # pydantic's ValidationError is a ValueError
+        raise HTTPException(400, f"bad bookmark row: {e}")
+    for b in rows:
+        if not all(math.isfinite(v) for v in (b.time, b.score, b.end) if v is not None):
+            raise HTTPException(400, "bad bookmark row: time, score and end must be finite")
+    j.bookmarks = rows
     return {"ok": True, "count": len(j.bookmarks)}
 
 
